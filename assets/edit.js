@@ -207,7 +207,7 @@
     }).filter(function (c) { return c.title; });
     if ($("secList").children.length) keepSecs();
     keepExtras();
-    d.galleries = data.galleries; d.notesList = data.notesList.map(function (n) { return { id: n.id, text: n.text.trim() }; });
+    d.galleries = data.galleries; d.dividers = data.dividers; d.notesList = data.notesList.map(function (n) { return { id: n.id, text: n.text.trim() }; });
     delete d.gallery; delete d.notes;
     d.order = (data.order || []).slice(); d.titles = Object.assign({}, data.titles || {}); d.colors = Object.assign({}, data.colors || {});
     return d;
@@ -246,7 +246,8 @@
     $("secList").innerHTML = list.map(function (sx, i) {
       return '<div class="sec" data-k="' + sx[0] + '"><button class="btn small" type="button" data-mv="-1" aria-label="Move up"' + (i ? "" : " disabled") + '>▲</button>' +
         '<button class="btn small" type="button" data-mv="1" aria-label="Move down"' + (i < list.length - 1 ? "" : " disabled") + '>▼</button>' +
-        '<input maxlength="40" data-title="' + sx[0] + '" placeholder="' + esc(sx[2]) + '" value="' + esc(T[sx[0]] || "") + '" aria-label="Heading for ' + esc(sx[2]) + '"></div>';
+        (sx[3] === "divider" ? '<span class="lbl">— Separator —</span></div>' :
+        '<input maxlength="40" data-title="' + sx[0] + '" placeholder="' + esc(sx[2]) + '" value="' + esc(T[sx[0]] || "") + '" aria-label="Heading for ' + esc(sx[2]) + '"></div>');
     }).join("");
   }
   function keepSecs() {
@@ -273,6 +274,11 @@
     });
   }
   function defName(sx, key) { var x = PREMIUM.ordered(data).filter(function (s) { return s[0] === key; })[0]; return x ? x[2] : ""; }
+  function moveBtns(key) {
+    var keys = PREMIUM.ordered(data).map(function (s) { return s[0]; }), pos = keys.indexOf(key);
+    return '<button class="btn small mv" type="button" data-bmv="-1" data-k="' + key + '" aria-label="Move up"' + (pos > 0 ? "" : " disabled") + '>▲</button>' +
+      '<button class="btn small mv" type="button" data-bmv="1" data-k="' + key + '" aria-label="Move down"' + (pos < keys.length - 1 ? "" : " disabled") + '>▼</button>';
+  }
   function headHtml(key) {
     var T = data.titles || {}, keys = PREMIUM.ordered(data).map(function (s) { return s[0]; }), pos = keys.indexOf(key);
     return '<div class="xhead"><button class="btn small mv" type="button" data-bmv="-1" data-k="' + key + '" aria-label="Move up"' + (pos > 0 ? "" : " disabled") + '>▲</button>' +
@@ -294,14 +300,28 @@
             '<input maxlength="120" placeholder="Description (optional)" value="' + esc(p.text || "") + '"></div>';
         }).join("") + '</div><button class="btn small" type="button" data-addph' + (g.photos.length >= 30 ? ' disabled' : "") + '>+ Add photos</button></div>';
     }).join("");
+    $("divBoxes").innerHTML = data.dividers.slice().sort(byPos("d_")).map(function (v) {
+      var btns = "";
+      for (var i = 1; i <= 9; i++) btns += '<button type="button" data-dsg="' + i + '" class="' + (v.design === i ? "on" : "") + '" aria-label="Design ' + i + '"><img alt="" src="/assets/dividers/s' + i + '.png"></button>';
+      return '<div class="xsec" data-id="' + v.id + '"><div class="xhead">' + moveBtns("d_" + v.id) + '<span class="lbl">Separator</span>' +
+        '<button class="btn small danger" type="button" data-delx="d_' + v.id + '">Delete</button></div><div class="dsg">' + btns + "</div></div>";
+    }).join("");
+    $("addDiv").classList.toggle("hidden", data.dividers.length >= 50);
     $("addNote").classList.toggle("hidden", data.notesList.length >= 20);
     $("addGal").classList.toggle("hidden", data.galleries.length >= 20);
     drawSecs();
   }
   $("addNote").onclick = function () { keepSecs(); keepExtras(); data.notesList.push({ id: newKey(data.notesList), text: "" }); drawExtras(); };
+  $("addDiv").onclick = function () { keepSecs(); keepExtras(); data.dividers.push({ id: newKey(data.dividers), design: 1 }); drawExtras(); toast("Separator added – move it with ▲ ▼"); };
   $("addGal").onclick = function () { keepSecs(); keepExtras(); data.galleries.push({ id: newKey(data.galleries), photos: [] }); drawExtras(); };
   var galTarget = null;
   function onExtrasClick(e) {
+    var dsg = e.target.closest("[data-dsg]");
+    if (dsg) {
+      var dv = data.dividers.filter(function (x) { return x.id === dsg.closest(".xsec").dataset.id; })[0];
+      if (dv) { dv.design = +dsg.dataset.dsg; dsg.parentNode.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b === dsg); }); }
+      return;
+    }
     var mvb = e.target.closest("[data-bmv]");
     if (mvb) {
       keepExtras();
@@ -318,7 +338,7 @@
     var id = e.target.closest(".xsec").dataset.id;
     if (del) {
       if (!confirm("Delete this section?")) return;
-      var key = del.dataset.delx, list = key.charAt(0) === "g" ? data.galleries : data.notesList;
+      var key = del.dataset.delx, list = { g: data.galleries, n: data.notesList, d: data.dividers }[key.charAt(0)];
       list.splice(list.findIndex(function (x) { return x.id === id; }), 1);
       if (data.titles) delete data.titles[key];
       data.order = (data.order || []).filter(function (k) { return k !== key; });
@@ -330,6 +350,7 @@
   }
   $("noteBoxes").addEventListener("click", onExtrasClick);
   $("galBoxes").addEventListener("click", onExtrasClick);
+  $("divBoxes").addEventListener("click", onExtrasClick);
   $("fGallery").onchange = function () {
     var g = data.galleries.filter(function (x) { return x.id === galTarget; })[0];
     var files = [].slice.call(this.files, 0, g ? 30 - g.photos.length : 0); this.value = ""; if (!files.length) return;

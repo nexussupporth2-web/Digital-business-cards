@@ -183,7 +183,14 @@
 
   /* Extra Gallery / Notes sections (as many as the owner added) */
   function extraBlock(sx) {
-    var it = sx[4], s = document.createElement("section");
+    var it = sx[4];
+    if (sx[3] === "divider") {
+      var dv = document.createElement("div"), u = "url('/assets/dividers/s" + (it.design || 1) + ".png')";
+      dv.className = "divider"; dv.setAttribute("aria-hidden", "true");
+      dv.style.webkitMaskImage = u; dv.style.maskImage = u;
+      return dv;
+    }
+    var s = document.createElement("section");
     s.className = "block";
     if (sx[3] === "notes") {
       if (!it.text) return null;
@@ -329,14 +336,14 @@
     $("loading").classList.add("hidden");
     $("card").classList.remove("hidden");
     $("bottomBar").classList.remove("hidden");
-    if (d.noBoxes) autoText(d);
+    if (d.noBoxes) autoText(d, false); else if (document.querySelector("#card .divider")) autoText(d, true);
   }
 
   /* No-boxes mode: pick dark or white text for each part, from how light the photo is behind it */
-  function autoText(d) {
-    var parts = [].slice.call(document.querySelectorAll("#card .block, #card .actions, #card .cta-row, #card .by"));
+  function autoText(d, onlyDividers) {
+    var parts = [].slice.call(document.querySelectorAll(onlyDividers ? "#card .divider" : "#card .block, #card .actions, #card .cta-row, #card .by, #card .divider"));
     var hero = document.querySelector("#card .hero");
-    if (!document.body.classList.contains("h-split") && !document.body.classList.contains("h-overlay")) parts.unshift(hero);
+    if (!onlyDividers && !document.body.classList.contains("h-split") && !document.body.classList.contains("h-overlay")) parts.unshift(hero);
     function setL(el, light) { el.classList.toggle("nb-light", light); el.classList.toggle("nb-dark", !light); }
     function lumOf(r, g, b) { return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; }
     if (!d.background) {   // plain style colour behind

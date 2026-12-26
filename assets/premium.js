@@ -42,6 +42,7 @@
     d = d || {};
     if (!Array.isArray(d.galleries)) d.galleries = (d.gallery && d.gallery.length) ? [{ id: "main", photos: d.gallery.map(function (u) { return { url: u, text: "" }; }) }] : [];
     if (!Array.isArray(d.notesList)) d.notesList = d.notes ? [{ id: "main", text: d.notes }] : [];
+    if (!Array.isArray(d.dividers)) d.dividers = [];
     var T = d.titles = d.titles || {}, map = { gallery: "g_main", notes: "n_main" };
     Object.keys(map).forEach(function (k) { if (T[k] && !T[map[k]]) T[map[k]] = T[k]; delete T[k]; });
     if (Array.isArray(d.order)) d.order = d.order.map(function (k) { return map[k] || k; });
@@ -56,6 +57,7 @@
       else if (x[0] === "notes") (d.notesList || []).forEach(function (n, i) { out.push(["n_" + n.id, "", "Notes" + (i ? " " + (i + 1) : ""), "notes", n]); });
       else out.push([x[0], x[1], x[2], "fixed"]);
     });
+    (d.dividers || []).forEach(function (v) { out.push(["d_" + v.id, "", "Separator", "divider", v]); });
     return out;
   }
   function ordered(d) {   // saved order first; anything new goes in next to its normal neighbour

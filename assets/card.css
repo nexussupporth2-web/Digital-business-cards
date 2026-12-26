@@ -283,3 +283,9 @@ body.nobox .by.nb-light, body.nobox .by.nb-light .ts { color: #111; text-shadow:
 body.nobox .actions a span, body.nobox .block p, body.nobox .block li { color: var(--text); }
 body.nobox input, body.nobox textarea, body.nobox .enquiry button { text-shadow: none; }
 body.nobox .avatar { text-shadow: none; }
+
+/* Separators (Premium) – colour set by itself: black on light, white on dark */
+.divider { height: 36px; max-width: 320px; margin: 10px auto; color: var(--text); background-color: currentColor;
+  -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.divider.nb-light { color: #111; }
+.divider.nb-dark { color: #fff; }

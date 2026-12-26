@@ -152,3 +152,8 @@ details.sg label { margin-top:8px; }
 .sp-modes { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
 .sp-mode { width:100%; text-align:left; background:#fff; border:2px solid var(--line); border-radius:10px; padding:10px 12px; font-weight:600; cursor:pointer; }
 .sp-mode.on { border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+
+.secsep { margin:-2px 0 12px 0; }
+.secsep .gsel { width:100%; }
+.secsep .gv { display:flex; align-items:center; gap:8px; background:#fff; border:1px dashed var(--line); border-radius:8px; padding:6px 8px; }
+.secsep .gv img { flex:1; min-width:0; width:0; height:30px; object-fit:contain; }

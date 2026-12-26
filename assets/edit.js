@@ -247,7 +247,8 @@
       return '<div class="sec" data-k="' + sx[0] + '"><button class="btn small" type="button" data-mv="-1" aria-label="Move up"' + (i ? "" : " disabled") + '>▲</button>' +
         '<button class="btn small" type="button" data-mv="1" aria-label="Move down"' + (i < list.length - 1 ? "" : " disabled") + '>▼</button>' +
         (sx[3] === "divider" ? '<span class="lbl">— Separator —</span></div>' :
-        '<input maxlength="40" data-title="' + sx[0] + '" placeholder="' + esc(sx[2]) + '" value="' + esc(T[sx[0]] || "") + '" aria-label="Heading for ' + esc(sx[2]) + '"></div>');
+        '<input maxlength="40" data-title="' + sx[0] + '" placeholder="' + esc(sx[2]) + '" value="' + esc(T[sx[0]] || "") + '" aria-label="Heading for ' + esc(sx[2]) + '"></div>') +
+        (sx[3] === "divider" ? "" : sepRow(sx[0]));
     }).join("");
   }
   function keepSecs() {
@@ -310,30 +311,22 @@
   }
   var SEP_ORDER = [10, 1, 2, 3, 4, 5, 6, 7, 8, 9];   // straight line is option 1
   function sepLabel(id, pos) { return pos + " · " + (id === 10 ? "Straight line" : "Design " + id); }
-  function drawSeps() {
-    if (!window.PREMIUM || !PREMIUM.divider) return;
-    var gaps = data.sepGaps || {};
-    var list = PREMIUM.ordered(data).filter(function (sx) { return shows(sx[0]); }), html = "";
-    list.forEach(function (sx, idx) {
-      if (idx === list.length - 1) return;
-      var key = sx[0], name = (data.titles && data.titles[key]) || sx[2], cur = gaps[key] || 0;
-      var body = cur
-        ? '<div class="gv"><img alt="" src="' + PREMIUM.divider(cur) + '"><button type="button" class="btn small danger" data-gapoff="' + key + '" aria-label="Remove separator">×</button></div>'
-        : '<select class="gsel" data-gapsel="' + key + '" aria-label="Add separator after ' + esc(name) + '"><option value="">+ Add separator…</option>' +
-          SEP_ORDER.map(function (id, i) { return '<option value="' + id + '">' + esc(sepLabel(id, i + 1)) + "</option>"; }).join("") + "</select>";
-      html += '<div class="gap"><div class="gl">After <b>' + esc(name) + "</b></div>" + body + "</div>";
-    });
-    $("sepGaps").innerHTML = html || '<p class="hint">Add at least two sections to place separators between them.</p>';
+  // One separator choice under every section heading: add one from the drop-down, or remove it with ×
+  function sepRow(key) {
+    if (!window.PREMIUM || !PREMIUM.divider) return "";
+    var cur = (data.sepGaps || {})[key] || 0;
+    return '<div class="secsep">' + (cur
+      ? '<div class="gv"><img alt="" src="' + PREMIUM.divider(cur) + '"><button type="button" class="btn small danger" data-gapoff="' + key + '" aria-label="Remove separator">×</button></div>'
+      : '<select class="gsel" data-gapsel="' + key + '" aria-label="Add separator after this section"><option value="">+ Add separator…</option>' +
+        SEP_ORDER.map(function (id, i) { return '<option value="' + id + '">' + esc(sepLabel(id, i + 1)) + "</option>"; }).join("") + "</select>") + "</div>";
   }
-  $("sepGaps").addEventListener("change", function (e) {
+  $("secList").addEventListener("change", function (e) {
     var sel = e.target.closest("[data-gapsel]"); if (!sel || !sel.value) return;
-    if ($("secList").children.length) keepSecs();
-    data.sepGaps = data.sepGaps || {}; data.sepGaps[sel.dataset.gapsel] = +sel.value; drawSeps();
+    keepSecs(); data.sepGaps = data.sepGaps || {}; data.sepGaps[sel.dataset.gapsel] = +sel.value; drawSecs();
   });
-  $("sepGaps").addEventListener("click", function (e) {
+  $("secList").addEventListener("click", function (e) {
     var b = e.target.closest("[data-gapoff]"); if (!b) return;
-    if ($("secList").children.length) keepSecs();
-    delete (data.sepGaps || {})[b.dataset.gapoff]; drawSeps();
+    keepSecs(); delete (data.sepGaps || {})[b.dataset.gapoff]; drawSecs();
   });
 
   function drawExtras() {
@@ -351,7 +344,6 @@
             '<input maxlength="120" placeholder="Description (optional)" value="' + esc(p.text || "") + '"></div>';
         }).join("") + '</div><button class="btn small" type="button" data-addph' + (g.photos.length >= 30 ? ' disabled' : "") + '>+ Add photos</button></div>';
     }).join("");
-    drawSeps();
     $("addNote").classList.toggle("hidden", data.notesList.length >= 20);
     $("addGal").classList.toggle("hidden", data.galleries.length >= 20);
     drawSecs();

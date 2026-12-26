@@ -329,20 +329,15 @@
         sp.parentNode.insertBefore(b, sp);
         placed.push({ k: sx[0], el: b });
       });
-      if (d.sepDesign) {
-        var u = "url('" + PREMIUM.divider(d.sepDesign) + "')";
-        var mk = function () { var dv = document.createElement("div"); dv.className = "divider"; dv.setAttribute("aria-hidden", "true"); dv.style.webkitMaskImage = u; dv.style.maskImage = u; return dv; };
-        if (d.sepMode === 2) {   // option 2: above the first section and above the version number
-          if (placed.length) placed[0].el.parentNode.insertBefore(mk(), placed[0].el);
-          sp.parentNode.insertBefore(mk(), sp);
-        } else {                 // option 1: between every shown section, except the ones the owner removed
-          var off = d.sepOff || [];
-          placed.forEach(function (p, i) {
-            if (i === placed.length - 1 || off.indexOf(p.k) >= 0) return;
-            p.el.parentNode.insertBefore(mk(), p.el.nextSibling);
-          });
-        }
-      }
+      var gaps = d.sepGaps || {};   // a separator after a section only if the owner chose one there
+      placed.forEach(function (p, i) {
+        var des = gaps[p.k];
+        if (i === placed.length - 1 || !des) return;
+        var dv = document.createElement("div");
+        dv.className = "divider"; dv.setAttribute("aria-hidden", "true");
+        var u = "url('" + PREMIUM.divider(des) + "')"; dv.style.webkitMaskImage = u; dv.style.maskImage = u;
+        p.el.parentNode.insertBefore(dv, p.el.nextSibling);
+      });
     }
 
     var C = d.noBoxes ? {} : (d.colors || {});   // No boxes: colours are picked automatically

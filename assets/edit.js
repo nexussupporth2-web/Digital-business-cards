@@ -207,7 +207,7 @@
     }).filter(function (c) { return c.title; });
     if ($("secList").children.length) keepSecs();
     keepExtras();
-    d.galleries = data.galleries; d.sepMode = data.sepMode === 2 ? 2 : 1; d.sepDesign = data.sepDesign || 0; d.sepOff = (data.sepOff || []).slice(); delete d.dividers; d.notesList = data.notesList.map(function (n) { return { id: n.id, text: n.text.trim() }; });
+    d.galleries = data.galleries; d.sepGaps = Object.assign({}, data.sepGaps || {}); delete d.sepDesign; delete d.sepOff; delete d.sepMode; delete d.dividers; d.notesList = data.notesList.map(function (n) { return { id: n.id, text: n.text.trim() }; });
     delete d.gallery; delete d.notes;
     d.order = (data.order || []).slice(); d.titles = Object.assign({}, data.titles || {}); d.colors = Object.assign({}, data.colors || {});
     return d;
@@ -308,47 +308,32 @@
     if (n) return !!n.text;
     return false;
   }
+  var SEP_ORDER = [10, 1, 2, 3, 4, 5, 6, 7, 8, 9];   // straight line is option 1
+  function sepLabel(id, pos) { return pos + " · " + (id === 10 ? "Straight line" : "Design " + id); }
   function drawSeps() {
     if (!window.PREMIUM || !PREMIUM.divider) return;
-    var cur = data.sepDesign || 0, off = data.sepOff || [];
-    var pick = '<button type="button" data-sepdesign="0" class="sp-opt' + (cur === 0 ? " on" : "") + '"><span class="sp-none">No separators</span></button>';
-    [10, 1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (i, idx) {   // straight line is option 1
-      pick += '<button type="button" data-sepdesign="' + i + '" class="sp-opt' + (cur === i ? " on" : "") + '" aria-label="Option ' + (idx + 1) + '"><span class="sp-n">' + (idx + 1) + '</span><img alt="" src="' + PREMIUM.divider(i) + '"></button>';
-    });
-    $("sepPick").innerHTML = pick;
-    var mode = data.sepMode === 2 ? 2 : 1;
-    $("sepModes").innerHTML = '<button type="button" data-sepmode="1" class="sp-mode' + (mode === 1 ? " on" : "") + '">1 · Between every section</button>' +
-      '<button type="button" data-sepmode="2" class="sp-mode' + (mode === 2 ? " on" : "") + '">2 · Top and bottom only</button>';
-    $("sepGapsWrap").style.display = mode === 1 ? "" : "none";
+    var gaps = data.sepGaps || {};
     var list = PREMIUM.ordered(data).filter(function (sx) { return shows(sx[0]); }), html = "";
     list.forEach(function (sx, idx) {
       if (idx === list.length - 1) return;
-      var key = sx[0], name = (data.titles && data.titles[key]) || sx[2], on = cur && off.indexOf(key) < 0;
-      html += '<div class="gap"><div class="gl">After <b>' + esc(name) + "</b></div>" +
-        (on ? '<div class="gv"><img alt="" src="' + PREMIUM.divider(cur) + '"><button type="button" class="btn small danger" data-sepoff="' + key + '" aria-label="Remove separator here">×</button></div>'
-            : '<button type="button" class="btn small" data-sepon="' + key + '">' + (cur ? "+ Add separator here" : "Choose a design above first") + "</button>") + "</div>";
+      var key = sx[0], name = (data.titles && data.titles[key]) || sx[2], cur = gaps[key] || 0;
+      var body = cur
+        ? '<div class="gv"><img alt="" src="' + PREMIUM.divider(cur) + '"><button type="button" class="btn small danger" data-gapoff="' + key + '" aria-label="Remove separator">×</button></div>'
+        : '<select class="gsel" data-gapsel="' + key + '" aria-label="Add separator after ' + esc(name) + '"><option value="">+ Add separator…</option>' +
+          SEP_ORDER.map(function (id, i) { return '<option value="' + id + '">' + esc(sepLabel(id, i + 1)) + "</option>"; }).join("") + "</select>";
+      html += '<div class="gap"><div class="gl">After <b>' + esc(name) + "</b></div>" + body + "</div>";
     });
     $("sepGaps").innerHTML = html || '<p class="hint">Add at least two sections to place separators between them.</p>';
-    if (mode === 2) $("sepGaps").innerHTML = "";
   }
-  $("sepPick").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-sepdesign]"); if (!b) return;
+  $("sepGaps").addEventListener("change", function (e) {
+    var sel = e.target.closest("[data-gapsel]"); if (!sel || !sel.value) return;
     if ($("secList").children.length) keepSecs();
-    data.sepDesign = +b.dataset.sepdesign; drawSeps(); toast("Separator set – tap Save card");
-  });
-  $("sepModes").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-sepmode]"); if (!b) return;
-    if ($("secList").children.length) keepSecs();
-    data.sepMode = +b.dataset.sepmode; drawSeps();
+    data.sepGaps = data.sepGaps || {}; data.sepGaps[sel.dataset.gapsel] = +sel.value; drawSeps();
   });
   $("sepGaps").addEventListener("click", function (e) {
-    var off = e.target.closest("[data-sepoff]"), on = e.target.closest("[data-sepon]");
-    if (!off && !on) return;
+    var b = e.target.closest("[data-gapoff]"); if (!b) return;
     if ($("secList").children.length) keepSecs();
-    data.sepOff = data.sepOff || [];
-    if (off) { var k1 = off.dataset.sepoff; if (data.sepOff.indexOf(k1) < 0) data.sepOff.push(k1); }
-    else { var k2 = on.dataset.sepon; data.sepOff = data.sepOff.filter(function (k) { return k !== k2; }); }
-    drawSeps();
+    delete (data.sepGaps || {})[b.dataset.gapoff]; drawSeps();
   });
 
   function drawExtras() {

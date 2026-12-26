@@ -45,8 +45,15 @@
     // Separators: one design + list of gaps with none (older cards had a list of separators)
     if (d.dividers && d.dividers.length && !d.sepDesign) d.sepDesign = d.dividers[0].design || 1;
     delete d.dividers;
-    d.sepDesign = parseInt(d.sepDesign, 10) || 0;
-    d.sepOff = Array.isArray(d.sepOff) ? d.sepOff : [];
+    if (!d.sepGaps || typeof d.sepGaps !== "object") {   // older cards: one design in every gap (unless removed)
+      d.sepGaps = {};
+      var oldOff = Array.isArray(d.sepOff) ? d.sepOff : [], oldDes = parseInt(d.sepDesign, 10) || 0;
+      if (oldDes && d.sepMode !== 2) {
+        var ks = ordered(d).map(function (x) { return x[0]; });
+        ks.forEach(function (k, i) { if (i < ks.length - 1 && oldOff.indexOf(k) < 0) d.sepGaps[k] = oldDes; });
+      }
+    }
+    delete d.sepDesign; delete d.sepOff; delete d.sepMode;
     if (Array.isArray(d.order)) d.order = d.order.filter(function (k) { return String(k).indexOf("d_") !== 0; });
     var T = d.titles = d.titles || {}, map = { gallery: "g_main", notes: "n_main" };
     Object.keys(map).forEach(function (k) { if (T[k] && !T[map[k]]) T[map[k]] = T[k]; delete T[k]; });

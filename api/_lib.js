@@ -195,7 +195,7 @@ function planOf(row) {
   if (now <= fu) return { plan: "free", freeUntil: row.free_until, daysLeft: Math.ceil((fu - now) / DAY), nfcActive: false };
   return { plan: "inactive", freeUntil: row.free_until, daysLeft: 0, nfcActive: false };
 }
-const PREMIUM_ONLY = ["cover", "background", "gallery", "theme", "booking", "bookingLabel", "cta", "sms", "services", "testimonials", "certificates", "showcase", "video", "brochure", "enquiry", "order", "titles", "colors", "notes", "galleries", "notesList", "noBoxes", "sepDesign", "sepOff", "sepMode"];
+const PREMIUM_ONLY = ["cover", "background", "gallery", "theme", "booking", "bookingLabel", "cta", "sms", "services", "testimonials", "certificates", "showcase", "video", "brochure", "enquiry", "order", "titles", "colors", "notes", "galleries", "notesList", "noBoxes", "sepGaps"];
 function dataOf(row) { const d = row.data; if (!d) return {}; if (typeof d === "string") { try { return JSON.parse(d); } catch (e) { return {}; } } return JSON.parse(JSON.stringify(d)); }
 function publicCard(row) {
   const p = planOf(row);
@@ -257,9 +257,11 @@ function cleanData(d) {
     id: okId(n && n.id) && !seen.has("n" + n.id) ? (seen.add("n" + n.id), n.id) : (() => { let x; do x = newId().slice(0, 8).toLowerCase(); while (seen.has("n" + x)); seen.add("n" + x); return x; })(),
     text: str(n && n.text, 2000)
   }));
-  o.sepDesign = Math.min(10, Math.max(0, parseInt(d.sepDesign, 10) || 0));
-  o.sepMode = parseInt(d.sepMode, 10) === 2 ? 2 : 1;
-  o.sepOff = (Array.isArray(d.sepOff) ? d.sepOff : []).filter((k) => typeof k === "string" && /^[a-z_][a-z0-9_]{0,20}$/i.test(k)).slice(0, 100);
+  o.sepGaps = {};
+  if (d.sepGaps && typeof d.sepGaps === "object") Object.keys(d.sepGaps).slice(0, 100).forEach((k) => {
+    const n = parseInt(d.sepGaps[k], 10);
+    if (/^[a-z_][a-z0-9_]{0,20}$/i.test(k) && n >= 1 && n <= 10) o.sepGaps[k] = n;
+  });
   const SEC = ["about", "services", "address", "hours", "links", "video", "showcase", "testi", "cert", "brochure", "enquiry", "social"]
     .concat(o.galleries.map((g) => "g_" + g.id), o.notesList.map((n) => "n_" + n.id));
   (Array.isArray(d.order) ? d.order : []).map((k) => map[k] || k).forEach((k) => { if (SEC.includes(k) && !o.order.includes(k)) o.order.push(k); });

@@ -207,7 +207,7 @@
     }).filter(function (c) { return c.title; });
     if ($("secList").children.length) keepSecs();
     keepExtras();
-    d.galleries = data.galleries; d.sepDesign = data.sepDesign || 0; d.sepOff = (data.sepOff || []).slice(); delete d.dividers; d.notesList = data.notesList.map(function (n) { return { id: n.id, text: n.text.trim() }; });
+    d.galleries = data.galleries; d.sepMode = data.sepMode === 2 ? 2 : 1; d.sepDesign = data.sepDesign || 0; d.sepOff = (data.sepOff || []).slice(); delete d.dividers; d.notesList = data.notesList.map(function (n) { return { id: n.id, text: n.text.trim() }; });
     delete d.gallery; delete d.notes;
     d.order = (data.order || []).slice(); d.titles = Object.assign({}, data.titles || {}); d.colors = Object.assign({}, data.colors || {});
     return d;
@@ -316,6 +316,10 @@
       pick += '<button type="button" data-sepdesign="' + i + '" class="sp-opt' + (cur === i ? " on" : "") + '" aria-label="Option ' + (idx + 1) + '"><span class="sp-n">' + (idx + 1) + '</span><img alt="" src="' + PREMIUM.divider(i) + '"></button>';
     });
     $("sepPick").innerHTML = pick;
+    var mode = data.sepMode === 2 ? 2 : 1;
+    $("sepModes").innerHTML = '<button type="button" data-sepmode="1" class="sp-mode' + (mode === 1 ? " on" : "") + '">1 · Between every section</button>' +
+      '<button type="button" data-sepmode="2" class="sp-mode' + (mode === 2 ? " on" : "") + '">2 · Top and bottom only</button>';
+    $("sepGapsWrap").style.display = mode === 1 ? "" : "none";
     var list = PREMIUM.ordered(data).filter(function (sx) { return shows(sx[0]); }), html = "";
     list.forEach(function (sx, idx) {
       if (idx === list.length - 1) return;
@@ -325,11 +329,17 @@
             : '<button type="button" class="btn small" data-sepon="' + key + '">' + (cur ? "+ Add separator here" : "Choose a design above first") + "</button>") + "</div>";
     });
     $("sepGaps").innerHTML = html || '<p class="hint">Add at least two sections to place separators between them.</p>';
+    if (mode === 2) $("sepGaps").innerHTML = "";
   }
   $("sepPick").addEventListener("click", function (e) {
     var b = e.target.closest("[data-sepdesign]"); if (!b) return;
     if ($("secList").children.length) keepSecs();
     data.sepDesign = +b.dataset.sepdesign; drawSeps(); toast("Separator set – tap Save card");
+  });
+  $("sepModes").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-sepmode]"); if (!b) return;
+    if ($("secList").children.length) keepSecs();
+    data.sepMode = +b.dataset.sepmode; drawSeps();
   });
   $("sepGaps").addEventListener("click", function (e) {
     var off = e.target.closest("[data-sepoff]"), on = e.target.closest("[data-sepon]");

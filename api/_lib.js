@@ -195,7 +195,7 @@ function planOf(row) {
   if (now <= fu) return { plan: "free", freeUntil: row.free_until, daysLeft: Math.ceil((fu - now) / DAY), nfcActive: false };
   return { plan: "inactive", freeUntil: row.free_until, daysLeft: 0, nfcActive: false };
 }
-const PREMIUM_ONLY = ["cover", "background", "gallery", "theme", "booking", "bookingLabel", "cta", "sms", "services", "testimonials", "certificates", "showcase", "video", "brochure", "enquiry", "order", "titles", "colors", "notes", "galleries", "notesList", "noBoxes", "sepDesign", "sepOff"];
+const PREMIUM_ONLY = ["cover", "background", "gallery", "theme", "booking", "bookingLabel", "cta", "sms", "services", "testimonials", "certificates", "showcase", "video", "brochure", "enquiry", "order", "titles", "colors", "notes", "galleries", "notesList", "noBoxes", "sepDesign", "sepOff", "sepMode"];
 function dataOf(row) { const d = row.data; if (!d) return {}; if (typeof d === "string") { try { return JSON.parse(d); } catch (e) { return {}; } } return JSON.parse(JSON.stringify(d)); }
 function publicCard(row) {
   const p = planOf(row);
@@ -258,6 +258,7 @@ function cleanData(d) {
     text: str(n && n.text, 2000)
   }));
   o.sepDesign = Math.min(10, Math.max(0, parseInt(d.sepDesign, 10) || 0));
+  o.sepMode = parseInt(d.sepMode, 10) === 2 ? 2 : 1;
   o.sepOff = (Array.isArray(d.sepOff) ? d.sepOff : []).filter((k) => typeof k === "string" && /^[a-z_][a-z0-9_]{0,20}$/i.test(k)).slice(0, 100);
   const SEC = ["about", "services", "address", "hours", "links", "video", "showcase", "testi", "cert", "brochure", "enquiry", "social"]
     .concat(o.galleries.map((g) => "g_" + g.id), o.notesList.map((n) => "n_" + n.id));

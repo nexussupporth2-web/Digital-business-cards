@@ -214,6 +214,7 @@
 
     if (d.about) { $("about").textContent = d.about; $("aboutBlock").classList.remove("hidden"); }
     renderExtras(d);
+    if (d.notes) { $("notes").textContent = d.notes; $("notesBlock").classList.remove("hidden"); }
     if (d.address) { $("address").textContent = d.address; $("addressBlock").classList.remove("hidden"); }
 
     if (d.hours && d.hours.length) {

@@ -168,6 +168,7 @@
     $("booking").value = data.booking || ""; $("bookingLabel").value = data.bookingLabel || "";
     $("ctaText").value = (data.cta && data.cta.text) || ""; $("ctaUrl").value = (data.cta && data.cta.url) || "";
     $("sms").checked = !!data.sms; $("enquiry").checked = !!data.enquiry;
+    $("notes").value = data.notes || "";
     $("services").value = (data.services || []).join("\n"); $("video").value = data.video || "";
     $("pdfName").value = (data.brochure && data.brochure.name) || "";
     drawSecs(); drawColors();
@@ -190,6 +191,7 @@
     d.sms = $("sms").checked; d.enquiry = $("enquiry").checked;
     d.services = $("services").value.split(/\n|,/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 20);
     d.video = $("video").value.trim();
+    d.notes = $("notes").value.trim();
     d.brochure = { url: (data.brochure && data.brochure.url) || "", name: $("pdfName").value.trim() };
     d.showcase = [].map.call(document.querySelectorAll("#showList .xrow"), function (r) {
       return { photo: r.dataset.photo || "", title: r.querySelector(".st").value.trim(), price: r.querySelector(".sp").value.trim() };

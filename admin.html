@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Master Admin – Digital Cards</title>
+<link rel="stylesheet" href="/assets/panel.css">
+</head>
+<body>
+
+<div class="wrap login hidden" id="loginView">
+  <div class="box">
+    <h2>Master Admin</h2>
+    <label for="aid">Admin ID</label>
+    <input id="aid" autocapitalize="none" autocomplete="username">
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <p class="hint" id="loginErr"></p>
+    <button class="btn primary block" id="loginBtn" style="margin-top:12px">Log in</button>
+  </div>
+</div>
+
+<div class="wrap hidden" id="mainView">
+  <header class="top">
+    <h1>MASTER ADMIN</h1>
+    <button class="btn small" id="logoutBtn">Log out</button>
+  </header>
+
+  <div class="tabs">
+    <button data-tab="cards" class="on">Cards</button>
+    <button data-tab="codes">Codes</button>
+    <button data-tab="settings">Settings</button>
+  </div>
+
+  <!-- CARDS -->
+  <section id="tab-cards">
+    <div class="box">
+      <div class="row">
+        <input id="search" placeholder="Search name, mobile, email or card link">
+        <a class="btn" href="/register" target="_blank" style="flex:0 0 auto">+ New card</a>
+      </div>
+      <p class="hint" id="counts"></p>
+    </div>
+    <div id="cardList"></div>
+  </section>
+
+  <!-- CODES -->
+  <section id="tab-codes" class="hidden">
+    <div class="box">
+      <h2>Generate codes</h2>
+      <div class="row">
+        <div>
+          <label for="gcPlan">Code for</label>
+          <select id="gcPlan"><option value="premium">Premium (one-time)</option><option value="nfc">NFC (1 year)</option></select>
+        </div>
+        <div>
+          <label for="gcCount">How many</label>
+          <input id="gcCount" type="number" min="1" max="50" value="1">
+        </div>
+      </div>
+      <button class="btn primary block" id="gcBtn" style="margin-top:14px">Generate</button>
+    </div>
+    <div class="tabs" id="codeFilter">
+      <button data-f="unused" class="on">Unused</button>
+      <button data-f="used">Used</button>
+      <button data-f="all">All</button>
+    </div>
+    <div id="codeList"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" class="hidden">
+    <div class="box">
+      <h2>Where customers pay you for codes</h2>
+      <label for="stUpi">Your UPI ID</label>
+      <input id="stUpi" placeholder="yourname@okaxis">
+      <label for="stMobile">Your mobile / WhatsApp number</label>
+      <input id="stMobile" inputmode="tel" placeholder="+91 98xxx xxxxx">
+      <div class="row">
+        <div><label for="stPrem">Premium price (₹)</label><input id="stPrem" type="number"></div>
+        <div><label for="stNfc">NFC price / year (₹)</label><input id="stNfc" type="number"></div>
+      </div>
+      <label for="stFree">Free plan length (days) for new cards</label>
+      <input id="stFree" type="number" min="1">
+      <p class="hint">Card owners see these on their Edit Card page when they need a code.</p>
+      <button class="btn primary block" id="stBtn" style="margin-top:14px">Save settings</button>
+    </div>
+  </section>
+</div>
+
+<p class="ver">Version 2.0.4</p>
+<div class="toast hidden" id="toast"></div>
+<script src="/assets/pwtoggle.js"></script>
+<script src="/assets/admin.js"></script>
+</body>
+</html>

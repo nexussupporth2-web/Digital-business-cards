@@ -35,7 +35,7 @@
     ["hours", "hoursBlock", "Store Hours"], ["links", "linksBlock", "Quick Links"], ["video", "videoBlock", "Video"],
     ["showcase", "showcaseBlock", "Showcase"], ["gallery", "galleryBlock", "Gallery"], ["testi", "testiBlock", "What customers say"],
     ["cert", "certBlock", "Certificates & Awards"], ["brochure", "brochureBlock", "Brochure"], ["enquiry", "enquiryBlock", "Send an enquiry"],
-    ["social", "socialBlock", "Follow"]
+    ["notes", "notesBlock", "Notes"], ["social", "socialBlock", "Follow"]
   ];
   function ordered(order) {   // saved order first, then any missing sections in default order
     var keys = SECTIONS.map(function (x) { return x[0]; }), out = [];

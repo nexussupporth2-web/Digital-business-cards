@@ -1,0 +1,11 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/c/:slug", "destination": "/api/card?slug=:slug" },
+    { "source": "/n/:id", "destination": "/api/nfc?id=:id" }
+  ],
+  "functions": {
+    "api/card.js": { "includeFiles": "{card.html,cards/*.json}" },
+    "api/vcard.js": { "includeFiles": "cards/*.json" }
+  }
+}

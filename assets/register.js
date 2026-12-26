@@ -14,8 +14,10 @@
         var link = location.origin + "/c/" + j.slug;
         $("dLink").textContent = link; $("dSlug").textContent = j.slug; $("dPin").textContent = j.pin;
         $("dOpen").href = "/c/" + j.slug;
+        var editLink = location.origin + "/edit?c=" + encodeURIComponent(j.slug);
+        $("dEdit").href = editLink;
         $("dCopy").onclick = function () {
-          var t = "My digital card: " + link + "\nEdit: " + location.origin + "/edit\nCard ID: " + j.slug + "\nPIN: " + j.pin;
+          var t = "My digital card\nCard ID: " + j.slug + "\nPIN: " + j.pin + "\n\n1. Edit card: " + editLink + "\n2. Share card: " + link;
           (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("Copied"); }, function () { prompt("Copy this:", t); });
         };
         $("formView").classList.add("hidden"); $("doneView").classList.remove("hidden");

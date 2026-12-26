@@ -200,10 +200,12 @@
     var ph = (it.photos || []).filter(function (p) { return p.url; });
     if (!ph.length) return null;
     var one = ph.map(function (p) {
-      return "<figure><img loading=\"lazy\" alt=\"\" src=\"" + esc(absUrl(p.url)) + "\">" + (p.text ? "<figcaption>" + esc(p.text) + "</figcaption>" : "") + "</figure>";
+      return "<figure><img loading=\"lazy\" alt=\"\" src=\"" + esc(absUrl(p.url)) + "\"></figure>";
     });
     var half = one.slice(); while (half.length < 4) half = half.concat(one);   // long enough to loop smoothly
-    s.innerHTML = '<h2></h2><div class="gstrip"><div class="gtrack" style="animation-duration:' + (half.length * 4) + 's">' + half.join("") + half.join("") + "</div></div>";
+    s.classList.add("gblock");
+    s.innerHTML = '<h2></h2><div class="gstrip"><div class="gtrack" style="animation-duration:' + (half.length * 4) + 's">' + half.join("") + half.join("") + "</div></div>" + (it.desc ? "<p></p>" : "");
+    if (it.desc) s.querySelector("p").textContent = it.desc;
     return s;
   }
 

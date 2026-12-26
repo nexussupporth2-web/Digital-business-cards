@@ -251,7 +251,8 @@ function cleanData(d) {
   const seen = new Set();
   o.galleries = rawG.slice(0, 20).map((g) => ({
     id: okId(g && g.id) && !seen.has("g" + g.id) ? (seen.add("g" + g.id), g.id) : (() => { let x; do x = newId().slice(0, 8).toLowerCase(); while (seen.has("g" + x)); seen.add("g" + x); return x; })(),
-    photos: (Array.isArray(g && g.photos) ? g.photos : []).slice(0, 30).map((p) => ({ url: pic(p && p.url), text: str(p && p.text, 120) })).filter((p) => p.url)
+    desc: str(g && g.desc, 300),
+    photos: (Array.isArray(g && g.photos) ? g.photos : []).slice(0, 30).map((p) => ({ url: pic(p && p.url), text: "" })).filter((p) => p.url)
   }));
   o.notesList = rawN.slice(0, 20).map((n) => ({
     id: okId(n && n.id) && !seen.has("n" + n.id) ? (seen.add("n" + n.id), n.id) : (() => { let x; do x = newId().slice(0, 8).toLowerCase(); while (seen.has("n" + x)); seen.add("n" + x); return x; })(),

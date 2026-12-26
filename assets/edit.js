@@ -269,9 +269,9 @@
     document.querySelectorAll("#noteBoxes .xsec").forEach(function (b) {
       var n = data.notesList.filter(function (x) { return x.id === b.dataset.id; })[0]; if (n) n.text = b.querySelector("textarea").value;
     });
-    document.querySelectorAll("#galBoxes .gp").forEach(function (r) {
-      var g = data.galleries.filter(function (x) { return x.id === r.closest(".xsec").dataset.id; })[0];
-      if (g && g.photos[+r.dataset.i]) g.photos[+r.dataset.i].text = r.querySelector("input").value;
+    document.querySelectorAll("#galBoxes .xsec").forEach(function (b) {
+      var g = data.galleries.filter(function (x) { return x.id === b.dataset.id; })[0];
+      var t = b.querySelector(".gdesc"); if (g && t) g.desc = t.value;
     });
   }
   function defName(sx, key) { var x = PREMIUM.ordered(data).filter(function (s) { return s[0] === key; })[0]; return x ? x[2] : ""; }
@@ -340,9 +340,9 @@
     $("galBoxes").innerHTML = data.galleries.slice().sort(byPos("g_")).map(function (g) {
       return '<div class="xsec" data-id="' + g.id + '">' + headHtml("g_" + g.id) + '<div class="gphotos">' +
         g.photos.map(function (p, i) {
-          return '<div class="gp" data-i="' + i + '"><div class="th" style="background-image:url(\'' + esc(p.url) + '\')"><button type="button" data-rmph aria-label="Remove photo">×</button></div>' +
-            '<input maxlength="120" placeholder="Description (optional)" value="' + esc(p.text || "") + '"></div>';
-        }).join("") + '</div><button class="btn small" type="button" data-addph' + (g.photos.length >= 30 ? ' disabled' : "") + '>+ Add photos</button></div>';
+          return '<div class="gp" data-i="' + i + '"><div class="th" style="background-image:url(\'' + esc(p.url) + '\')"><button type="button" data-rmph aria-label="Remove photo">×</button></div></div>';
+        }).join("") + '</div><button class="btn small" type="button" data-addph' + (g.photos.length >= 30 ? ' disabled' : "") + '>+ Add photos</button>' +
+        '<label>Description for this gallery (optional)</label><textarea class="gdesc" maxlength="300" placeholder="One description for all the photos and the title">' + esc(g.desc || "") + '</textarea></div>';
     }).join("");
     $("addNote").classList.toggle("hidden", data.notesList.length >= 20);
     $("addGal").classList.toggle("hidden", data.galleries.length >= 20);

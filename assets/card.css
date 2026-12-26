@@ -289,3 +289,6 @@ body.nobox .avatar { text-shadow: none; }
   -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .divider.nb-light { color: #111; }
 .divider.nb-dark { color: #fff; }
+
+.gblock > h2 { text-transform: uppercase; font-weight: 700; }
+.gblock > p { margin-top: 10px; }

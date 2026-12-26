@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Digital Business Card</title>
+<meta name="description" content="Tap to save contact, call, WhatsApp or pay.">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Digital Business Card">
+<meta property="og:description" content="Tap to save contact, call, WhatsApp or pay.">
+<meta property="og:image" content="">
+<meta property="og:url" content="">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/card.css">
+<link rel="stylesheet" href="/assets/designs.css">
+<link rel="stylesheet" href="/assets/premium.css">
+<!--CARD_DATA-->
+</head>
+<body data-theme="retail">
+
+<div id="loading" class="state">Loading card…</div>
+<div id="notfound" class="state hidden">
+  <h1>Card not found</h1>
+  <p>This digital card link is not active. Please check the link or QR code.</p>
+</div>
+
+<div id="inactive" class="state hidden">
+  <h1>Card inactive</h1>
+  <p>This digital card is currently not active.</p>
+</div>
+
+<main id="plain" class="hidden">
+  <div id="vcHost"></div>
+  <p class="p-share"><a href="#" id="pShare">Share this card</a></p>
+</main>
+
+<main id="card" class="hidden">
+  <header class="hero">
+    <div class="cover" id="cover"></div>
+    <div class="avatar" id="avatar"></div>
+    <h1 id="name"></h1>
+    <p class="role" id="role"></p>
+    <p class="company" id="company"></p>
+  </header>
+
+  <nav class="actions" id="actions"></nav>
+
+  <button class="pay-btn hidden" id="payBtn" type="button">
+    <svg viewBox="0 0 24 24"><path d="M3 7h18v10H3z M3 11h18 M7 15h3"/></svg>
+    <span>Pay via UPI</span>
+  </button>
+
+  <div class="cta-row hidden" id="ctaRow"></div>
+
+  <section class="block hidden" id="aboutBlock">
+    <h2>About</h2>
+    <p id="about"></p>
+  </section>
+
+  <section class="block hidden" id="servicesBlock">
+    <h2>Services</h2>
+    <div class="tags" id="services"></div>
+  </section>
+
+  <section class="block hidden" id="addressBlock">
+    <h2>Address</h2>
+    <p id="address"></p>
+  </section>
+
+  <section class="block hidden" id="hoursBlock">
+    <h2>Store Hours</h2>
+    <ul class="hours" id="hours"></ul>
+  </section>
+
+  <section class="block hidden" id="linksBlock">
+    <h2>Quick Links</h2>
+    <div class="links" id="links"></div>
+  </section>
+
+  <section class="block hidden" id="videoBlock">
+    <h2>Video</h2>
+    <div class="video" id="video"></div>
+  </section>
+
+  <section class="block hidden" id="showcaseBlock">
+    <h2>Showcase</h2>
+    <div class="showcase" id="showcase"></div>
+  </section>
+
+  <section class="block hidden" id="galleryBlock">
+    <h2>Gallery</h2>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section class="block hidden" id="testiBlock">
+    <h2>What customers say</h2>
+    <div class="testi" id="testi"></div>
+  </section>
+
+  <section class="block hidden" id="certBlock">
+    <h2>Certificates &amp; Awards</h2>
+    <ul class="certs" id="certs"></ul>
+  </section>
+
+  <section class="block hidden" id="brochureBlock">
+    <h2>Brochure</h2>
+    <a class="brochure" id="brochure" href="#" target="_blank" rel="noopener"></a>
+  </section>
+
+  <section class="block hidden" id="enquiryBlock">
+    <h2>Send an enquiry</h2>
+    <form id="enqForm" novalidate>
+      <input name="name" placeholder="Your name" autocomplete="name" maxlength="60">
+      <input name="mobile" placeholder="Your mobile number" inputmode="tel" autocomplete="tel" maxlength="14">
+      <textarea name="message" placeholder="Your message" maxlength="600"></textarea>
+      <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit">Send</button>
+      <p class="enq-msg" id="enqMsg"></p>
+    </form>
+  </section>
+
+  <section class="block hidden" id="socialBlock">
+    <h2>Follow</h2>
+    <div class="social" id="social"></div>
+  </section>
+
+  <div class="spacer"></div>
+</main>
+
+<div class="bottom-bar hidden" id="bottomBar">
+  <a class="save-btn" id="saveBtn" href="#">
+    <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7 M19 8v6 M16 11h6"/></svg>
+    <span>Save Contact</span>
+  </a>
+  <button class="share-btn" id="shareBtn" type="button" aria-label="Share card / QR code">
+    <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h3v3h-3z M18 18h3v3h-3z"/></svg>
+  </button>
+</div>
+
+<!-- UPI drawer -->
+<div class="sheet-bg hidden" id="paySheet">
+  <div class="sheet">
+    <button class="close" type="button" data-close aria-label="Close">×</button>
+    <h3>Pay via UPI</h3>
+    <p class="muted" id="payName"></p>
+    <canvas id="payQr" width="240" height="240"></canvas>
+    <div class="copy-row">
+      <code id="upiId"></code>
+      <button type="button" id="copyUpi">Copy</button>
+    </div>
+    <a class="primary" id="openUpi" href="#">Open UPI App</a>
+    <p class="muted small">Scan with GPay, PhonePe, Paytm or any UPI app.</p>
+  </div>
+</div>
+
+<!-- Share / QR drawer -->
+<div class="sheet-bg hidden" id="shareSheet">
+  <div class="sheet">
+    <button class="close" type="button" data-close aria-label="Close">×</button>
+    <h3>Share this card</h3>
+    <canvas id="cardQr" width="240" height="240"></canvas>
+    <div class="share-grid">
+      <button type="button" id="downloadQr">Download QR</button>
+      <button type="button" id="copyLink">Copy Link</button>
+      <a id="waShare" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      <button type="button" id="nativeShare">More…</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="/assets/qr.js"></script>
+<script src="/assets/social.js"></script>
+<script src="/assets/designs.js"></script>
+<script src="/assets/premium.js"></script>
+<script src="/assets/card.js"></script>
+</body>
+</html>

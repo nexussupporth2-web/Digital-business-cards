@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Edit Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/panel.css">
+<link rel="stylesheet" href="/assets/designs.css">
+<link rel="stylesheet" href="/assets/premium.css">
+</head>
+<body>
+
+<div class="wrap login hidden" id="loginView">
+  <div class="box">
+    <h2>Edit your card</h2>
+    <label for="lgSlug">Card ID or mobile number</label>
+    <input id="lgSlug" autocapitalize="none" autocomplete="username" placeholder="e.g. rahul-mehta or 98765 43210">
+    <label for="lgPin">PIN</label>
+    <input id="lgPin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="4-digit PIN">
+    <p class="hint" id="lgErr"></p>
+    <button class="btn primary block" id="lgBtn" style="margin-top:12px">Log in</button>
+    <p class="hint" style="margin-top:12px;text-align:center">No card yet? <a href="/register">Create your free card</a></p>
+  </div>
+</div>
+
+<div class="wrap hidden" id="mainView">
+  <header class="top">
+    <h1 id="hdTitle">Edit Card</h1>
+    <a class="btn small" id="viewBtn" href="#" target="_blank">View card</a>
+    <button class="btn small" id="logoutBtn">Log out</button>
+  </header>
+
+  <!-- PLAN -->
+  <div class="box" id="planBox">
+    <h2>My plan</h2>
+    <div id="planNotice"></div>
+    <div id="planLine" style="margin-bottom:6px"></div>
+    <div id="activateArea">
+      <label for="acCode">Premium or NFC code</label>
+      <div class="row">
+        <input id="acCode" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX" maxlength="14">
+        <button class="btn primary" id="acBtn" style="flex:0 0 auto">Activate</button>
+      </div>
+      <div class="hint" id="buyInfo"></div>
+    </div>
+  </div>
+
+  <!-- CARD DESIGN (Free plan) -->
+  <div class="box" id="designBox">
+    <h2>Card design</h2>
+    <p class="hint">Tap a design. Your card shows your logo/photo, name, designation, company, phone, email, website and address.</p>
+    <div class="dgrid" id="designGrid"></div>
+  </div>
+
+  <!-- PREMIUM CARD STYLE -->
+  <div class="box" data-premium>
+    <h2>Premium card style</h2>
+    <p class="hint">25 styles – each changes the top section, buttons, colours and fonts.</p>
+    <div class="themes ptgrid" id="themeGrid"></div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="box">
+    <h2>Profile</h2>
+    <label>Profile photo</label>
+    <div class="photo-pick"><div class="pv round" id="pvPhoto"></div>
+      <div><input type="file" accept="image/*" id="fPhoto" class="hidden"><button class="btn small" data-pick="fPhoto">Choose photo</button>
+      <button class="btn small danger" data-clear="photo">Remove</button></div></div>
+    <div data-premium>
+    <label>Cover photo (top banner)</label>
+    <div class="photo-pick"><div class="pv wide" id="pvCover"></div>
+      <div><input type="file" accept="image/*" id="fCover" class="hidden"><button class="btn small" data-pick="fCover">Choose photo</button>
+      <button class="btn small danger" data-clear="cover">Remove</button></div></div>
+    <label>Background image (behind the whole card)</label>
+    <div class="photo-pick"><div class="pv" id="pvBg"></div>
+      <div><input type="file" accept="image/*" id="fBg" class="hidden"><button class="btn small" data-pick="fBg">Choose photo</button>
+      <button class="btn small danger" data-clear="background">Remove</button></div></div>
+    </div>
+    <label for="name">Name *</label><input id="name" data-f="name">
+    <label for="title">Designation</label><input id="title" data-f="title" placeholder="e.g. Owner, Advocate, Photographer">
+    <label for="company">Company / Shop name</label><input id="company" data-f="company">
+    <label for="about">About</label><textarea id="about" data-f="about"></textarea>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="box">
+    <h2>Contact</h2>
+    <p class="hint">Leave a field empty to hide its button on the card.</p>
+    <label for="phone">Mobile number</label><input id="phone" data-f="phone" inputmode="tel" placeholder="+91 98765 43210">
+    <label for="whatsapp">WhatsApp number</label><input id="whatsapp" data-f="whatsapp" inputmode="tel" placeholder="98765 43210">
+    <label for="whatsappMessage">WhatsApp greeting message</label><input id="whatsappMessage" data-f="whatsappMessage" placeholder="Hi! I got your number from your digital card.">
+    <label for="email">Email</label><input id="email" data-f="email" type="email">
+    <label for="website">Website</label><input id="website" data-f="website" placeholder="www.example.com">
+    <label for="address">Address</label><textarea id="address" data-f="address" style="min-height:60px"></textarea>
+    <label for="mapsUrl">Google Maps link (optional)</label><input id="mapsUrl" data-f="mapsUrl">
+    <p class="hint">If empty, Directions uses the address above.</p>
+  </div>
+
+  <!-- UPI -->
+  <div class="box">
+    <h2>UPI payment</h2>
+    <label for="upiId">UPI ID</label><input id="upiId" placeholder="name@okaxis" autocapitalize="none">
+    <label for="upiName">Name shown for payment</label><input id="upiName">
+  </div>
+
+  <!-- HOURS -->
+  <div class="box">
+    <h2>Store hours</h2>
+    <div id="hoursList"></div>
+    <button class="btn small" id="addHour">+ Add row</button>
+  </div>
+
+  <!-- LINKS -->
+  <div class="box">
+    <h2>Quick links</h2>
+    <label for="lkReview">Google Review link</label><input id="lkReview" data-l="googleReview">
+    <label for="lkMenu">Digital Menu link</label><input id="lkMenu" data-l="menu">
+    <label for="lkLoyalty">Loyalty Card link</label><input id="lkLoyalty" data-l="loyalty">
+    <label for="lkCat">Catalogue link</label><input id="lkCat" data-l="catalogue">
+  </div>
+
+  <!-- PREMIUM: EXTRA BUTTONS -->
+  <div class="box" data-premium>
+    <h2>Extra buttons</h2>
+    <label for="booking">Book appointment link</label><input id="booking" placeholder="Calendly, Google booking or WhatsApp link">
+    <label for="bookingLabel">Booking button text</label><input id="bookingLabel" placeholder="Book an appointment">
+    <label for="ctaText">Custom button text</label><input id="ctaText" placeholder="e.g. Get a quote, Order now">
+    <label for="ctaUrl">Custom button link</label><input id="ctaUrl" placeholder="www.example.com/quote">
+    <label class="switch" style="margin-top:14px"><input type="checkbox" id="sms">Show SMS button</label>
+  </div>
+
+  <!-- PREMIUM: SERVICES -->
+  <div class="box" data-premium>
+    <h2>Services</h2>
+    <textarea id="services" placeholder="One service per line, e.g.&#10;Bridal wear&#10;Custom tailoring"></textarea>
+    <p class="hint">Up to 20. Shown as small tags.</p>
+  </div>
+
+  <!-- PREMIUM: SHOWCASE -->
+  <div class="box" data-premium>
+    <h2>Showcase</h2>
+    <p class="hint">Products, properties or work – photo, title and price (up to 9).</p>
+    <div id="showList"></div>
+    <input type="file" accept="image/*" id="fShow" class="hidden">
+    <button class="btn small" id="addShow">+ Add item</button>
+  </div>
+
+  <!-- PREMIUM: TESTIMONIALS -->
+  <div class="box" data-premium>
+    <h2>Testimonials</h2>
+    <div id="testiList"></div>
+    <button class="btn small" id="addTesti">+ Add testimonial</button>
+  </div>
+
+  <!-- PREMIUM: CERTIFICATES -->
+  <div class="box" data-premium>
+    <h2>Certificates &amp; awards</h2>
+    <div id="certList"></div>
+    <button class="btn small" id="addCert">+ Add certificate / award</button>
+  </div>
+
+  <!-- PREMIUM: VIDEO -->
+  <div class="box" data-premium>
+    <h2>Video</h2>
+    <label for="video">YouTube link</label><input id="video" placeholder="https://youtu.be/…">
+  </div>
+
+  <!-- PREMIUM: BROCHURE -->
+  <div class="box" data-premium>
+    <h2>Brochure / price list (PDF)</h2>
+    <p class="hint" id="pdfState">No PDF yet.</p>
+    <input type="file" accept="application/pdf" id="fPdf" class="hidden">
+    <div class="row"><button class="btn small" data-pick="fPdf" style="flex:0 0 auto">Choose PDF</button>
+      <button class="btn small danger" id="pdfRemove" style="flex:0 0 auto">Remove</button></div>
+    <label for="pdfName">Button text</label><input id="pdfName" placeholder="Download brochure (PDF)">
+    <p class="hint">Max 1.5 MB.</p>
+  </div>
+
+  <!-- PREMIUM: ENQUIRY FORM -->
+  <div class="box" data-premium>
+    <h2>Enquiry form</h2>
+    <label class="switch"><input type="checkbox" id="enquiry">Show enquiry form on my card</label>
+    <p class="hint">Messages from visitors appear here.</p>
+    <div id="enqList"></div>
+  </div>
+
+  <!-- SOCIAL -->
+  <div class="box">
+    <h2>Social links</h2>
+    <p class="hint">Type a username (e.g. @mehtafashions) or paste the full link. Only filled ones show on the card under "Follow". Tap a group to open it.</p>
+    <div id="socialList"></div>
+  </div>
+
+  <!-- GALLERY -->
+  <div class="box" data-premium>
+    <h2>Gallery (up to 6 photos)</h2>
+    <div class="gal" id="galList"></div>
+    <input type="file" accept="image/*" id="fGallery" class="hidden" multiple>
+    <button class="btn small" data-pick="fGallery" id="galAdd" style="margin-top:10px">+ Add photos</button>
+  </div>
+</div>
+
+<p class="ver">Version 2.0.0</p>
+<div class="save-bar hidden" id="saveBar"><button class="btn primary block" id="saveBtn">Save card</button></div>
+<div class="toast hidden" id="toast"></div>
+<script src="/assets/pwtoggle.js"></script>
+<script src="/assets/social.js"></script>
+<script src="/assets/designs.js"></script>
+<script src="/assets/premium.js"></script>
+<script src="/assets/edit.js"></script>
+</body>
+</html>

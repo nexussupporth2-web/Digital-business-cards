@@ -1,0 +1,50 @@
+/* ===== 25 Premium card styles (colours) ===== */
+[data-theme="p1"], body[data-theme="retail"] { --bg:#fff7ed; --surface:#ffffff; --text:#2b1d0e; --muted:#7a6a58; --accent:#e4572e; --accent-text:#ffffff; --line:#f1e2cf; --cover:linear-gradient(135deg,#e4572e,#f4a259); --font-heading:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --radius:16px; }
+[data-theme="p2"], body[data-theme="corporate"] { --bg:#f4f6f9; --surface:#ffffff; --text:#1d2733; --muted:#66727f; --accent:#1f4e79; --accent-text:#ffffff; --line:#e3e8ee; --cover:linear-gradient(135deg,#1f4e79,#3a6f9f); --font-heading:Georgia, "Times New Roman", serif; --radius:10px; }
+[data-theme="p3"], body[data-theme="creative"] { --bg:#0e0e10; --surface:#18181b; --text:#f2f2f2; --muted:#a1a1aa; --accent:#e8b86d; --accent-text:#111111; --line:#27272a; --cover:linear-gradient(135deg,#27272a,#0e0e10); --font-heading:Georgia, "Times New Roman", serif; --radius:10px; }
+[data-theme="p4"] { --bg:#111111; --surface:#1b1b1b; --text:#ffffff; --muted:#a3a3a3; --accent:#d4af37; --accent-text:#111111; --line:#2a2a2a; --cover:linear-gradient(135deg, #d4af37, color-mix(in srgb, #d4af37 50%, #000)); --font-heading:"Playfair Display", Georgia, serif; --radius:16px; }
+[data-theme="p5"] { --bg:#f6f4ef; --surface:#ffffff; --text:#222222; --muted:#6b6b6b; --accent:#ff5a36; --accent-text:#ffffff; --line:#ebe6dc; --cover:linear-gradient(135deg, #ff5a36, color-mix(in srgb, #ff5a36 50%, #000)); --font-heading:Montserrat, "Segoe UI", system-ui, sans-serif; --radius:16px; }
+[data-theme="p6"] { --bg:#120a2a; --surface:#1d1440; --text:#ffffff; --muted:#b9b0d6; --accent:#ff3cac; --accent-text:#ffffff; --line:#2e2360; --cover:linear-gradient(135deg, #ff3cac, color-mix(in srgb, #ff3cac 50%, #000)); --font-heading:Montserrat, "Segoe UI", system-ui, sans-serif; --radius:16px; }
+[data-theme="p7"] { --bg:#ffffff; --surface:#f4f4f4; --text:#111111; --muted:#666666; --accent:#111111; --accent-text:#ffffff; --line:#e5e5e5; --cover:linear-gradient(135deg,#111,#444); --font-heading:Montserrat, "Segoe UI", system-ui, sans-serif; --radius:16px; }
+[data-theme="p8"] { --bg:#f3f1ec; --surface:#ffffff; --text:#1c2430; --muted:#6b7280; --accent:#6b4f2a; --accent-text:#ffffff; --line:#e6e1d6; --cover:linear-gradient(135deg, #6b4f2a, color-mix(in srgb, #6b4f2a 50%, #000)); --font-heading:"Playfair Display", Georgia, serif; --radius:16px; }
+[data-theme="p9"] { --bg:#f2f8fb; --surface:#ffffff; --text:#0f2a3a; --muted:#5b7282; --accent:#0e7490; --accent-text:#ffffff; --line:#dbe9ef; --cover:linear-gradient(135deg, #0e7490, color-mix(in srgb, #0e7490 50%, #000)); --font-heading:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --radius:16px; }
+[data-theme="p10"] { --bg:#f3f5ef; --surface:#ffffff; --text:#2f3b2f; --muted:#6b7a6b; --accent:#6b8f71; --accent-text:#ffffff; --line:#e2e8dc; --cover:linear-gradient(135deg, #6b8f71, color-mix(in srgb, #6b8f71 50%, #000)); --font-heading:"Playfair Display", Georgia, serif; --radius:16px; }
+[data-theme="p11"] { --bg:#0f172a; --surface:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#f59e0b; --accent-text:#111111; --line:#334155; --cover:linear-gradient(135deg, #f59e0b, color-mix(in srgb, #f59e0b 50%, #000)); --font-heading:Montserrat, "Segoe UI", system-ui, sans-serif; --radius:16px; }
+[data-theme="p12"] { --bg:#1e3a8a; --surface:#23439c; --text:#ffffff; --muted:#c7d2fe; --accent:#ffffff; --accent-text:#1e3a8a; --line:#3354b5; --cover:linear-gradient(135deg, #ffffff, color-mix(in srgb, #ffffff 50%, #000)); --font-heading:Montserrat, "Segoe UI", system-ui, sans-serif; --radius:16px; }
+[data-theme="p13"] { --bg:#f5f7f5; --surface:#ffffff; --text:#12291f; --muted:#5f6f66; --accent:#166534; --accent-text:#ffffff; --line:#dfe7e1; --cover:linear-gradient(135deg, #166534, color-mix(in srgb, #166534 50%, #000)); --font-heading:Georgia, "Times New Roman", serif; --radius:10px; }
+[data-theme="p14"] { --bg:#fffaf0; --surface:#ffffff; --text:#3b2a10; --muted:#7c6a50; --accent:#b45309; --accent-text:#ffffff; --line:#f1e4cc; --cover:linear-gradient(135deg, #b45309, color-mix(in srgb, #b45309 50%, #000)); --font-heading:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --radius:16px; }
+[data-theme="p15"] { --bg:#1c1410; --surface:#2a1e17; --text:#fbeee0; --muted:#c9b29c; --accent:#e76f51; --accent-text:#ffffff; --line:#3a2b22; --cover:linear-gradient(135deg, #e76f51, color-mix(in srgb, #e76f51 50%, #000)); --font-heading:"Playfair Display", Georgia, serif; --radius:16px; }
+[data-theme="p16"] { --bg:#0b0b0b; --surface:#161616; --text:#ffffff; --muted:#a3a3a3; --accent:#a3e635; --accent-text:#111111; --line:#262626; --cover:linear-gradient(135deg, #a3e635, color-mix(in srgb, #a3e635 50%, #000)); --font-heading:Montserrat, "Segoe UI", system-ui, sans-serif; --radius:16px; }
+[data-theme="p17"] { --bg:#ffffff; --surface:#f1f5f9; --text:#0f172a; --muted:#64748b; --accent:#dc2626; --accent-text:#ffffff; --line:#e2e8f0; --cover:linear-gradient(135deg, #dc2626, color-mix(in srgb, #dc2626 50%, #000)); --font-heading:Montserrat, "Segoe UI", system-ui, sans-serif; --radius:16px; }
+[data-theme="p18"] { --bg:#0b1020; --surface:#121a33; --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --accent-text:#0b1020; --line:#1f2a4d; --cover:linear-gradient(135deg, #38bdf8, color-mix(in srgb, #38bdf8 50%, #000)); --font-heading:Montserrat, "Segoe UI", system-ui, sans-serif; --radius:16px; }
+[data-theme="p19"] { --bg:#000000; --surface:#121212; --text:#ffffff; --muted:#a3a3a3; --accent:#ffffff; --accent-text:#000000; --line:#262626; --cover:linear-gradient(135deg, #ffffff, color-mix(in srgb, #ffffff 50%, #000)); --font-heading:Montserrat, "Segoe UI", system-ui, sans-serif; --radius:16px; }
+[data-theme="p20"] { --bg:#fff1f3; --surface:#ffffff; --text:#4a1d2b; --muted:#8a5a68; --accent:#db2777; --accent-text:#ffffff; --line:#f8d7de; --cover:linear-gradient(135deg, #db2777, color-mix(in srgb, #db2777 50%, #000)); --font-heading:"Playfair Display", Georgia, serif; --radius:16px; }
+[data-theme="p21"] { --bg:#faf5ff; --surface:#ffffff; --text:#3b0764; --muted:#7e5a9b; --accent:#9333ea; --accent-text:#ffffff; --line:#ede0fa; --cover:linear-gradient(135deg, #9333ea, color-mix(in srgb, #9333ea 50%, #000)); --font-heading:"Playfair Display", Georgia, serif; --radius:16px; }
+[data-theme="p22"] { --bg:#f8fafc; --surface:#ffffff; --text:#0f172a; --muted:#64748b; --accent:#0f766e; --accent-text:#ffffff; --line:#e2e8f0; --cover:linear-gradient(135deg, #0f766e, color-mix(in srgb, #0f766e 50%, #000)); --font-heading:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --radius:16px; }
+[data-theme="p23"] { --bg:#ededeb; --surface:#ffffff; --text:#1a1a1a; --muted:#6b6b6b; --accent:#57534e; --accent-text:#ffffff; --line:#dcdcd8; --cover:linear-gradient(135deg,#57534e,#a8a29e); --font-heading:Montserrat, "Segoe UI", system-ui, sans-serif; --radius:16px; }
+[data-theme="p24"] { --bg:#0d0d0d; --surface:#171717; --text:#f5e7c6; --muted:#b8a988; --accent:#c9a227; --accent-text:#111111; --line:#2a2a2a; --cover:linear-gradient(135deg, #c9a227, color-mix(in srgb, #c9a227 50%, #000)); --font-heading:"Playfair Display", Georgia, serif; --radius:16px; }
+[data-theme="p25"] { --bg:#fff8f0; --surface:#ffffff; --text:#4a3426; --muted:#8c7262; --accent:#c08457; --accent-text:#ffffff; --line:#f1e2d3; --cover:linear-gradient(135deg, #c08457, color-mix(in srgb, #c08457 50%, #000)); --font-heading:"Playfair Display", Georgia, serif; --radius:16px; }
+
+
+/* ===== Small previews used in the Edit page picker ===== */
+.pt { display: block; aspect-ratio: 9 / 14; border-radius: 10px; overflow: hidden; position: relative; background: var(--bg); border: 1px solid rgba(0,0,0,.08); }
+.pt i { position: absolute; display: block; }
+.pt .c { left: 0; right: 0; top: 0; height: 30%; background: var(--cover); }
+.pt .a { width: 30%; aspect-ratio: 1; border-radius: 50%; left: 35%; top: 20%; background: var(--accent); border: 2px solid var(--surface); }
+.pt .l1 { left: 22%; right: 22%; top: 50%; height: 5%; border-radius: 4px; background: var(--text); opacity: .85; }
+.pt .l2 { left: 32%; right: 32%; top: 58%; height: 3.5%; border-radius: 4px; background: var(--muted); }
+.pt .b { left: 12%; right: 12%; top: 68%; height: 9%; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); }
+.pt .b2 { top: 80%; }
+.pt.hv-overlay .c { height: 62%; background: linear-gradient(transparent 40%, rgba(0,0,0,.6)), var(--cover); } .pt.hv-overlay .a { display: none; }
+.pt.hv-overlay .l1 { left: 10%; right: 40%; top: 46%; background: #fff; } .pt.hv-overlay .l2 { left: 10%; right: 52%; top: 54%; background: #ddd; }
+.pt.hv-left .a { left: 10%; } .pt.hv-left .l1 { left: 10%; right: 34%; } .pt.hv-left .l2 { left: 10%; right: 50%; }
+.pt.hv-split .c { height: 34%; background: var(--accent); } .pt.hv-split .a { border-radius: 18%; left: 8%; top: 6%; width: 26%; border-color: rgba(255,255,255,.6); background: rgba(0,0,0,.2); }
+.pt.hv-split .l1 { left: 40%; right: 10%; top: 12%; background: var(--accent-text); } .pt.hv-split .l2 { left: 40%; right: 26%; top: 21%; background: var(--accent-text); opacity: .7; }
+.pt.hv-split .b { top: 44%; } .pt.hv-split .b2 { top: 57%; }
+.pt.hv-portrait .c { display: none; } .pt.hv-portrait .a { border-radius: 14%; width: 50%; left: 25%; top: 7%; aspect-ratio: 4/5; border: 0; }
+.pt.hv-portrait .l1 { top: 58%; } .pt.hv-portrait .l2 { top: 66%; } .pt.hv-portrait .b { top: 74%; height: 7%; } .pt.hv-portrait .b2 { top: 84%; }
+.pt.bv-pills .b { left: 18%; right: auto; width: 14%; aspect-ratio: 1; height: auto; border-radius: 50%; background: var(--accent); border: 0; }
+.pt.bv-pills .b2 { left: 43%; top: 68%; } .pt.bv-pills .b3 { left: 68%; top: 68%; }
+.pt.hv-split.bv-pills .b2, .pt.hv-split.bv-pills .b3 { top: 44%; }
+.pt.hv-portrait.bv-pills .b2, .pt.hv-portrait.bv-pills .b3 { top: 74%; }
+

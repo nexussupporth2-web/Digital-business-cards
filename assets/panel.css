@@ -124,3 +124,8 @@ details.sg label { margin-top:8px; }
 .catrow .rm { position:absolute; top:8px; right:8px; }
 .xsec .xhead .mv { width:38px; padding:8px 0; }
 .xsec .xhead .mv:disabled { opacity:.35; }
+
+.ver { line-height:1.6; }
+.ver .ts { font-weight:700; letter-spacing:.04em; color:var(--text, #1d2733); text-decoration:none; }
+.ver a.ts { color:var(--accent); text-decoration:underline; }
+.ver.end { margin-bottom:24px; }

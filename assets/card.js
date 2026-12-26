@@ -307,7 +307,7 @@
     /* Owner's section order, headings and text colours */
     if (window.PREMIUM && PREMIUM.ordered) {
       PREMIUM.normalize(d);
-      var T = d.titles || {}, sp = document.querySelector("#card .spacer");
+      var T = d.titles || {}, sp = document.querySelector("#card .by");
       PREMIUM.ordered(d).forEach(function (sx) {
         var b = sx[1] ? $(sx[1]) : extraBlock(sx); if (!b) return;
         var h = b.querySelector("h2"); if (h) h.textContent = T[sx[0]] || sx[2];

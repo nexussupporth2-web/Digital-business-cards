@@ -321,7 +321,7 @@
         b.parentNode ? b.parentNode.insertBefore(b, sp) : sp.parentNode.insertBefore(b, sp);
       });
     }
-    var C = d.colors || {};
+    var C = d.noBoxes ? {} : (d.colors || {});   // No boxes: colours are picked automatically
     if (C.name) $("name").style.setProperty("color", C.name, "important");
     if (C.heading) document.querySelectorAll("#card .block h2").forEach(function (h) { h.style.setProperty("color", C.heading, "important"); });
     if (C.text) { $("card").style.setProperty("--text", C.text); $("card").style.color = C.text; }
@@ -334,7 +334,6 @@
 
   /* No-boxes mode: pick dark or white text for each part, from how light the photo is behind it */
   function autoText(d) {
-    if (d.colors && d.colors.text) return;   // owner chose a text colour – keep it
     var parts = [].slice.call(document.querySelectorAll("#card .block, #card .actions, #card .cta-row, #card .by"));
     var hero = document.querySelector("#card .hero");
     if (!document.body.classList.contains("h-split") && !document.body.classList.contains("h-overlay")) parts.unshift(hero);

@@ -478,6 +478,9 @@
     if (hueVal <= 100) { var g = Math.round(hueVal * 2.55); var x = ("0" + g.toString(16)).slice(-2); return "#" + x + x + x; }
     return hsl2hex((hueVal - 100) / 900 * 360, 90, +shade);
   }
+  // Colour sliders are locked by default, so a touch on the screen cannot change them by mistake
+  $("colLock").addEventListener("change", function () { $("colorList").classList.toggle("locked", this.checked); });
+  $("colorList").classList.add("locked");
   function drawColors() {
     var C = data.colors || {};
     $("colorList").innerHTML = COLORS.map(function (c) {

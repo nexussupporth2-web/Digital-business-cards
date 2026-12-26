@@ -37,12 +37,38 @@
     ["cert", "certBlock", "Certificates & Awards"], ["brochure", "brochureBlock", "Brochure"], ["enquiry", "enquiryBlock", "Send an enquiry"],
     ["notes", "notesBlock", "Notes"], ["social", "socialBlock", "Follow"]
   ];
-  function ordered(order) {   // saved order first, then any missing sections in default order
-    var keys = SECTIONS.map(function (x) { return x[0]; }), out = [];
-    (order || []).forEach(function (k) { if (keys.indexOf(k) >= 0 && out.indexOf(k) < 0) out.push(k); });
-    keys.forEach(function (k) { if (out.indexOf(k) < 0) out.push(k); });
-    return out.map(function (k) { return SECTIONS[keys.indexOf(k)]; });
+  /* Older cards had one gallery (list of photos) and one notes text – turn them into the new lists */
+  function normalize(d) {
+    d = d || {};
+    if (!Array.isArray(d.galleries)) d.galleries = (d.gallery && d.gallery.length) ? [{ id: "main", photos: d.gallery.map(function (u) { return { url: u, text: "" }; }) }] : [];
+    if (!Array.isArray(d.notesList)) d.notesList = d.notes ? [{ id: "main", text: d.notes }] : [];
+    var T = d.titles = d.titles || {}, map = { gallery: "g_main", notes: "n_main" };
+    Object.keys(map).forEach(function (k) { if (T[k] && !T[map[k]]) T[map[k]] = T[k]; delete T[k]; });
+    if (Array.isArray(d.order)) d.order = d.order.map(function (k) { return map[k] || k; });
+    delete d.gallery; delete d.notes;
+    return d;
   }
-  var api = { LIST: LIST, find: find, SECTIONS: SECTIONS, ordered: ordered };
+  // Every section of this card in default order: [key, block id or "", default heading, kind]
+  function allSections(d) {
+    var out = [];
+    SECTIONS.forEach(function (x) {
+      if (x[0] === "gallery") (d.galleries || []).forEach(function (g, i) { out.push(["g_" + g.id, "", "Gallery" + (i ? " " + (i + 1) : ""), "gallery", g]); });
+      else if (x[0] === "notes") (d.notesList || []).forEach(function (n, i) { out.push(["n_" + n.id, "", "Notes" + (i ? " " + (i + 1) : ""), "notes", n]); });
+      else out.push([x[0], x[1], x[2], "fixed"]);
+    });
+    return out;
+  }
+  function ordered(d) {   // saved order first; anything new goes in next to its normal neighbour
+    var all = allSections(d), keys = all.map(function (x) { return x[0]; }), out = [];
+    (d.order || []).forEach(function (k) { if (keys.indexOf(k) >= 0 && out.indexOf(k) < 0) out.push(k); });
+    keys.forEach(function (k, i) {
+      if (out.indexOf(k) >= 0) return;
+      var at = 0;
+      for (var j = i - 1; j >= 0; j--) { var p = out.indexOf(keys[j]); if (p >= 0) { at = p + 1; break; } }
+      out.splice(at, 0, k);
+    });
+    return out.map(function (k) { return all[keys.indexOf(k)]; });
+  }
+  var api = { LIST: LIST, find: find, SECTIONS: SECTIONS, normalize: normalize, ordered: ordered };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.PREMIUM = api;
 })(this);

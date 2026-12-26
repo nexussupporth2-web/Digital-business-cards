@@ -195,7 +195,7 @@ function planOf(row) {
   if (now <= fu) return { plan: "free", freeUntil: row.free_until, daysLeft: Math.ceil((fu - now) / DAY), nfcActive: false };
   return { plan: "inactive", freeUntil: row.free_until, daysLeft: 0, nfcActive: false };
 }
-const PREMIUM_ONLY = ["cover", "background", "gallery", "theme", "booking", "bookingLabel", "cta", "sms", "services", "testimonials", "certificates", "showcase", "video", "brochure", "enquiry", "order", "titles", "colors", "notes"];
+const PREMIUM_ONLY = ["cover", "background", "gallery", "theme", "booking", "bookingLabel", "cta", "sms", "services", "testimonials", "certificates", "showcase", "video", "brochure", "enquiry", "order", "titles", "colors", "notes", "galleries", "notesList"];
 function dataOf(row) { const d = row.data; if (!d) return {}; if (typeof d === "string") { try { return JSON.parse(d); } catch (e) { return {}; } } return JSON.parse(JSON.stringify(d)); }
 function publicCard(row) {
   const p = planOf(row);
@@ -231,7 +231,6 @@ function cleanData(d) {
     upi: { id: str(d.upi && d.upi.id, 80), name: str(d.upi && d.upi.name, 80) },
     hours: (Array.isArray(d.hours) ? d.hours : []).slice(0, 10).map((h) => ({ day: str(h && h.day, 40), time: str(h && h.time, 60) })).filter((h) => h.day || h.time),
     links: {}, social: {},
-    gallery: (Array.isArray(d.gallery) ? d.gallery : []).map(pic).filter(Boolean).slice(0, 6),
     booking: link(d.booking), bookingLabel: str(d.bookingLabel, 40),
     cta: { text: str(d.cta && d.cta.text, 40), url: link(d.cta && d.cta.url) },
     sms: !!d.sms,
@@ -242,12 +241,27 @@ function cleanData(d) {
     video: /^(https?:\/\/)?(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(str(d.video, 200)) ? link(d.video) : "",
     brochure: { url: pic(d.brochure && d.brochure.url), name: str(d.brochure && d.brochure.name, 60) },
     enquiry: !!d.enquiry,
-    notes: str(d.notes, 2000),
     order: [], titles: {}, colors: {}
   };
-  const SEC = ["about", "services", "address", "hours", "links", "video", "showcase", "gallery", "testi", "cert", "brochure", "enquiry", "notes", "social"];
-  (Array.isArray(d.order) ? d.order : []).forEach((k) => { if (SEC.includes(k) && !o.order.includes(k)) o.order.push(k); });
-  const TT = d.titles && typeof d.titles === "object" ? d.titles : {};
+  // Older cards: one gallery + one notes text -> lists
+  const map = { gallery: "g_main", notes: "n_main" };
+  const okId = (v) => /^[a-z0-9]{3,10}$/.test(String(v || ""));
+  const rawG = Array.isArray(d.galleries) ? d.galleries : (Array.isArray(d.gallery) && d.gallery.length ? [{ id: "main", photos: d.gallery.map((u) => ({ url: u })) }] : []);
+  const rawN = Array.isArray(d.notesList) ? d.notesList : (d.notes ? [{ id: "main", text: d.notes }] : []);
+  const seen = new Set();
+  o.galleries = rawG.slice(0, 20).map((g) => ({
+    id: okId(g && g.id) && !seen.has("g" + g.id) ? (seen.add("g" + g.id), g.id) : (() => { let x; do x = newId().slice(0, 8).toLowerCase(); while (seen.has("g" + x)); seen.add("g" + x); return x; })(),
+    photos: (Array.isArray(g && g.photos) ? g.photos : []).slice(0, 30).map((p) => ({ url: pic(p && p.url), text: str(p && p.text, 120) })).filter((p) => p.url)
+  }));
+  o.notesList = rawN.slice(0, 20).map((n) => ({
+    id: okId(n && n.id) && !seen.has("n" + n.id) ? (seen.add("n" + n.id), n.id) : (() => { let x; do x = newId().slice(0, 8).toLowerCase(); while (seen.has("n" + x)); seen.add("n" + x); return x; })(),
+    text: str(n && n.text, 2000)
+  }));
+  const SEC = ["about", "services", "address", "hours", "links", "video", "showcase", "testi", "cert", "brochure", "enquiry", "social"]
+    .concat(o.galleries.map((g) => "g_" + g.id), o.notesList.map((n) => "n_" + n.id));
+  (Array.isArray(d.order) ? d.order : []).map((k) => map[k] || k).forEach((k) => { if (SEC.includes(k) && !o.order.includes(k)) o.order.push(k); });
+  const TT = Object.assign({}, d.titles && typeof d.titles === "object" ? d.titles : {});
+  Object.keys(map).forEach((k) => { if (TT[k] && !TT[map[k]]) TT[map[k]] = TT[k]; });
   SEC.forEach((k) => { const v = str(TT[k], 40); if (v) o.titles[k] = v; });
   const CC = d.colors && typeof d.colors === "object" ? d.colors : {};
   ["name", "heading", "text"].forEach((k) => { if (/^#[0-9a-f]{6}$/i.test(String(CC[k] || ""))) o.colors[k] = String(CC[k]).toLowerCase(); });

@@ -144,11 +144,12 @@
     <label class="switch" style="margin-top:14px"><input type="checkbox" id="sms">Show SMS button</label>
   </div>
 
-  <!-- PREMIUM: NOTES -->
+  <!-- PREMIUM: NOTES (as many as wanted) -->
   <div class="box" data-premium>
     <h2>Notes</h2>
-    <textarea id="notes" maxlength="2000" placeholder="Write anything you want to show on your card"></textarea>
-    <p class="hint">Shown on your card only when filled. Rename or move it in "Section order &amp; headings".</p>
+    <p class="hint">Add as many notes sections as you like. Each shows on your card only when filled.</p>
+    <div id="noteBoxes"></div>
+    <button class="btn small" type="button" id="addNote">+ Add notes section</button>
   </div>
 
   <!-- PREMIUM: SERVICES -->
@@ -213,16 +214,17 @@
     <div id="socialList"></div>
   </div>
 
-  <!-- GALLERY -->
+  <!-- GALLERY (as many as wanted) -->
   <div class="box" data-premium>
-    <h2>Gallery (up to 6 photos)</h2>
-    <div class="gal" id="galList"></div>
+    <h2>Galleries</h2>
+    <p class="hint">Add as many galleries as you like. Photos scroll by themselves on your card. A description shows under a photo only when filled.</p>
+    <div id="galBoxes"></div>
     <input type="file" accept="image/*" id="fGallery" class="hidden" multiple>
-    <button class="btn small" data-pick="fGallery" id="galAdd" style="margin-top:10px">+ Add photos</button>
+    <button class="btn small" type="button" id="addGal">+ Add gallery</button>
   </div>
 </div>
 
-<p class="ver">Version 2.0.4</p>
+<p class="ver">Version 2.0.5</p>
 <div class="save-bar hidden" id="saveBar"><button class="btn primary block" id="saveBtn">Save card</button></div>
 <div class="toast hidden" id="toast"></div>
 <script src="/assets/pwtoggle.js"></script>

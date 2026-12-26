@@ -321,13 +321,26 @@
     /* Owner's section order, headings and text colours */
     if (window.PREMIUM && PREMIUM.ordered) {
       PREMIUM.normalize(d);
-      var T = d.titles || {}, sp = document.querySelector("#card .by");
+      var T = d.titles || {}, sp = document.querySelector("#card .by"), placed = [];
       PREMIUM.ordered(d).forEach(function (sx) {
-        var b = sx[1] ? $(sx[1]) : extraBlock(sx); if (!b) return;
+        var b = sx[1] ? $(sx[1]) : extraBlock(sx);
+        if (!b || b.classList.contains("hidden")) return;   // empty sections are not shown
         var h = b.querySelector("h2"); if (h) h.textContent = T[sx[0]] || sx[2];
-        b.parentNode ? b.parentNode.insertBefore(b, sp) : sp.parentNode.insertBefore(b, sp);
+        sp.parentNode.insertBefore(b, sp);
+        placed.push({ k: sx[0], el: b });
       });
+      if (d.sepDesign) {   // one separator between every shown section, except the ones the owner removed
+        var off = d.sepOff || [], u = "url('" + PREMIUM.divider(d.sepDesign) + "')";
+        placed.forEach(function (p, i) {
+          if (i === placed.length - 1 || off.indexOf(p.k) >= 0) return;
+          var dv = document.createElement("div");
+          dv.className = "divider"; dv.setAttribute("aria-hidden", "true");
+          dv.style.webkitMaskImage = u; dv.style.maskImage = u;
+          p.el.parentNode.insertBefore(dv, p.el.nextSibling);
+        });
+      }
     }
+
     var C = d.noBoxes ? {} : (d.colors || {});   // No boxes: colours are picked automatically
     if (C.name) $("name").style.setProperty("color", C.name, "important");
     if (C.heading) document.querySelectorAll("#card .block h2").forEach(function (h) { h.style.setProperty("color", C.heading, "important"); });

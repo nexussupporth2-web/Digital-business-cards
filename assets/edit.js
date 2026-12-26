@@ -207,7 +207,7 @@
     }).filter(function (c) { return c.title; });
     if ($("secList").children.length) keepSecs();
     keepExtras();
-    d.galleries = data.galleries; d.dividers = data.dividers; d.notesList = data.notesList.map(function (n) { return { id: n.id, text: n.text.trim() }; });
+    d.galleries = data.galleries; d.sepDesign = data.sepDesign || 0; d.sepOff = (data.sepOff || []).slice(); delete d.dividers; d.notesList = data.notesList.map(function (n) { return { id: n.id, text: n.text.trim() }; });
     delete d.gallery; delete d.notes;
     d.order = (data.order || []).slice(); d.titles = Object.assign({}, data.titles || {}); d.colors = Object.assign({}, data.colors || {});
     return d;
@@ -285,6 +285,62 @@
       '<button class="btn small mv" type="button" data-bmv="1" data-k="' + key + '" aria-label="Move down"' + (pos < keys.length - 1 ? "" : " disabled") + '>▼</button><input maxlength="40" data-title="' + key + '" placeholder="' + esc(defName(null, key)) + '" value="' + esc(T[key] || "") + '" aria-label="Heading">' +
       '<button class="btn small danger" type="button" data-delx="' + key + '">Delete</button></div>';
   }
+  /* ---------- Separators: one design, placed between every section ---------- */
+  // Only sections that have content are shown on the card, so only those get a gap here
+  function shows(k) {
+    var d = data, g = k.charAt(0) === "g" ? (d.galleries || []).filter(function (x) { return "g_" + x.id === k; })[0] : null;
+    var n = k.charAt(0) === "n" ? (d.notesList || []).filter(function (x) { return "n_" + x.id === k; })[0] : null;
+    switch (k) {
+      case "about": return !!d.about;
+      case "services": return !!(d.services && d.services.length);
+      case "address": return !!d.address;
+      case "hours": return !!(d.hours && d.hours.length);
+      case "links": return !!((d.links && d.links.googleReview) || (d.catalogues && d.catalogues.length));
+      case "video": return !!d.video;
+      case "showcase": return !!(d.showcase && d.showcase.length);
+      case "testi": return !!(d.testimonials && d.testimonials.length);
+      case "cert": return !!(d.certificates && d.certificates.length);
+      case "brochure": return !!(d.brochure && d.brochure.url);
+      case "enquiry": return !!d.enquiry;
+      case "social": return !!(d.social && Object.keys(d.social).length);
+    }
+    if (g) return !!(g.photos && g.photos.length);
+    if (n) return !!n.text;
+    return false;
+  }
+  function drawSeps() {
+    if (!window.PREMIUM || !PREMIUM.divider) return;
+    var cur = data.sepDesign || 0, off = data.sepOff || [];
+    var pick = '<button type="button" data-sepdesign="0" class="sp-opt' + (cur === 0 ? " on" : "") + '"><span class="sp-none">No separators</span></button>';
+    [10, 1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (i, idx) {   // straight line is option 1
+      pick += '<button type="button" data-sepdesign="' + i + '" class="sp-opt' + (cur === i ? " on" : "") + '" aria-label="Option ' + (idx + 1) + '"><span class="sp-n">' + (idx + 1) + '</span><img alt="" src="' + PREMIUM.divider(i) + '"></button>';
+    });
+    $("sepPick").innerHTML = pick;
+    var list = PREMIUM.ordered(data).filter(function (sx) { return shows(sx[0]); }), html = "";
+    list.forEach(function (sx, idx) {
+      if (idx === list.length - 1) return;
+      var key = sx[0], name = (data.titles && data.titles[key]) || sx[2], on = cur && off.indexOf(key) < 0;
+      html += '<div class="gap"><div class="gl">After <b>' + esc(name) + "</b></div>" +
+        (on ? '<div class="gv"><img alt="" src="' + PREMIUM.divider(cur) + '"><button type="button" class="btn small danger" data-sepoff="' + key + '" aria-label="Remove separator here">×</button></div>'
+            : '<button type="button" class="btn small" data-sepon="' + key + '">' + (cur ? "+ Add separator here" : "Choose a design above first") + "</button>") + "</div>";
+    });
+    $("sepGaps").innerHTML = html || '<p class="hint">Add at least two sections to place separators between them.</p>';
+  }
+  $("sepPick").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-sepdesign]"); if (!b) return;
+    if ($("secList").children.length) keepSecs();
+    data.sepDesign = +b.dataset.sepdesign; drawSeps(); toast("Separator set – tap Save card");
+  });
+  $("sepGaps").addEventListener("click", function (e) {
+    var off = e.target.closest("[data-sepoff]"), on = e.target.closest("[data-sepon]");
+    if (!off && !on) return;
+    if ($("secList").children.length) keepSecs();
+    data.sepOff = data.sepOff || [];
+    if (off) { var k1 = off.dataset.sepoff; if (data.sepOff.indexOf(k1) < 0) data.sepOff.push(k1); }
+    else { var k2 = on.dataset.sepon; data.sepOff = data.sepOff.filter(function (k) { return k !== k2; }); }
+    drawSeps();
+  });
+
   function drawExtras() {
     if (!window.PREMIUM || !PREMIUM.normalize) return;
     var pos = PREMIUM.ordered(data).map(function (s) { return s[0]; });
@@ -300,28 +356,15 @@
             '<input maxlength="120" placeholder="Description (optional)" value="' + esc(p.text || "") + '"></div>';
         }).join("") + '</div><button class="btn small" type="button" data-addph' + (g.photos.length >= 30 ? ' disabled' : "") + '>+ Add photos</button></div>';
     }).join("");
-    $("divBoxes").innerHTML = data.dividers.slice().sort(byPos("d_")).map(function (v) {
-      var btns = "";
-      for (var i = 1; i <= 9; i++) btns += '<button type="button" data-dsg="' + i + '" class="' + (v.design === i ? "on" : "") + '" aria-label="Design ' + i + '"><img alt="" src="' + PREMIUM.divider(i) + '"></button>';
-      return '<div class="xsec" data-id="' + v.id + '"><div class="xhead">' + moveBtns("d_" + v.id) + '<span class="lbl">Separator</span>' +
-        '<button class="btn small danger" type="button" data-delx="d_' + v.id + '">Delete</button></div><div class="dsg">' + btns + "</div></div>";
-    }).join("");
-    $("addDiv").classList.toggle("hidden", data.dividers.length >= 50);
+    drawSeps();
     $("addNote").classList.toggle("hidden", data.notesList.length >= 20);
     $("addGal").classList.toggle("hidden", data.galleries.length >= 20);
     drawSecs();
   }
   $("addNote").onclick = function () { keepSecs(); keepExtras(); data.notesList.push({ id: newKey(data.notesList), text: "" }); drawExtras(); };
-  $("addDiv").onclick = function () { keepSecs(); keepExtras(); data.dividers.push({ id: newKey(data.dividers), design: 1 }); drawExtras(); toast("Separator added – move it with ▲ ▼"); };
   $("addGal").onclick = function () { keepSecs(); keepExtras(); data.galleries.push({ id: newKey(data.galleries), photos: [] }); drawExtras(); };
   var galTarget = null;
   function onExtrasClick(e) {
-    var dsg = e.target.closest("[data-dsg]");
-    if (dsg) {
-      var dv = data.dividers.filter(function (x) { return x.id === dsg.closest(".xsec").dataset.id; })[0];
-      if (dv) { dv.design = +dsg.dataset.dsg; dsg.parentNode.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b === dsg); }); }
-      return;
-    }
     var mvb = e.target.closest("[data-bmv]");
     if (mvb) {
       keepExtras();
@@ -350,7 +393,6 @@
   }
   $("noteBoxes").addEventListener("click", onExtrasClick);
   $("galBoxes").addEventListener("click", onExtrasClick);
-  $("divBoxes").addEventListener("click", onExtrasClick);
   $("fGallery").onchange = function () {
     var g = data.galleries.filter(function (x) { return x.id === galTarget; })[0];
     var files = [].slice.call(this.files, 0, g ? 30 - g.photos.length : 0); this.value = ""; if (!files.length) return;

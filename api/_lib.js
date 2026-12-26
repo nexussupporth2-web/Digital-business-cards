@@ -195,7 +195,7 @@ function planOf(row) {
   if (now <= fu) return { plan: "free", freeUntil: row.free_until, daysLeft: Math.ceil((fu - now) / DAY), nfcActive: false };
   return { plan: "inactive", freeUntil: row.free_until, daysLeft: 0, nfcActive: false };
 }
-const PREMIUM_ONLY = ["cover", "background", "gallery", "theme", "booking", "bookingLabel", "cta", "sms", "services", "testimonials", "certificates", "showcase", "video", "brochure", "enquiry", "order", "titles", "colors", "notes", "galleries", "notesList", "noBoxes", "dividers"];
+const PREMIUM_ONLY = ["cover", "background", "gallery", "theme", "booking", "bookingLabel", "cta", "sms", "services", "testimonials", "certificates", "showcase", "video", "brochure", "enquiry", "order", "titles", "colors", "notes", "galleries", "notesList", "noBoxes", "sepDesign", "sepOff"];
 function dataOf(row) { const d = row.data; if (!d) return {}; if (typeof d === "string") { try { return JSON.parse(d); } catch (e) { return {}; } } return JSON.parse(JSON.stringify(d)); }
 function publicCard(row) {
   const p = planOf(row);
@@ -257,12 +257,10 @@ function cleanData(d) {
     id: okId(n && n.id) && !seen.has("n" + n.id) ? (seen.add("n" + n.id), n.id) : (() => { let x; do x = newId().slice(0, 8).toLowerCase(); while (seen.has("n" + x)); seen.add("n" + x); return x; })(),
     text: str(n && n.text, 2000)
   }));
-  o.dividers = (Array.isArray(d.dividers) ? d.dividers : []).slice(0, 50).map((v) => ({
-    id: okId(v && v.id) && !seen.has("d" + v.id) ? (seen.add("d" + v.id), v.id) : (() => { let x; do x = newId().slice(0, 8).toLowerCase(); while (seen.has("d" + x)); seen.add("d" + x); return x; })(),
-    design: Math.min(9, Math.max(1, parseInt(v && v.design, 10) || 1))
-  }));
+  o.sepDesign = Math.min(10, Math.max(0, parseInt(d.sepDesign, 10) || 0));
+  o.sepOff = (Array.isArray(d.sepOff) ? d.sepOff : []).filter((k) => typeof k === "string" && /^[a-z_][a-z0-9_]{0,20}$/i.test(k)).slice(0, 100);
   const SEC = ["about", "services", "address", "hours", "links", "video", "showcase", "testi", "cert", "brochure", "enquiry", "social"]
-    .concat(o.galleries.map((g) => "g_" + g.id), o.notesList.map((n) => "n_" + n.id), o.dividers.map((v) => "d_" + v.id));
+    .concat(o.galleries.map((g) => "g_" + g.id), o.notesList.map((n) => "n_" + n.id));
   (Array.isArray(d.order) ? d.order : []).map((k) => map[k] || k).forEach((k) => { if (SEC.includes(k) && !o.order.includes(k)) o.order.push(k); });
   const TT = Object.assign({}, d.titles && typeof d.titles === "object" ? d.titles : {});
   Object.keys(map).forEach((k) => { if (TT[k] && !TT[map[k]]) TT[map[k]] = TT[k]; });

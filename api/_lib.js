@@ -195,7 +195,7 @@ function planOf(row) {
   if (now <= fu) return { plan: "free", freeUntil: row.free_until, daysLeft: Math.ceil((fu - now) / DAY), nfcActive: false };
   return { plan: "inactive", freeUntil: row.free_until, daysLeft: 0, nfcActive: false };
 }
-const PREMIUM_ONLY = ["cover", "background", "gallery", "theme", "booking", "bookingLabel", "cta", "sms", "services", "testimonials", "certificates", "showcase", "video", "brochure", "enquiry"];
+const PREMIUM_ONLY = ["cover", "background", "gallery", "theme", "booking", "bookingLabel", "cta", "sms", "services", "testimonials", "certificates", "showcase", "video", "brochure", "enquiry", "order", "titles", "colors"];
 function dataOf(row) { const d = row.data; if (!d) return {}; if (typeof d === "string") { try { return JSON.parse(d); } catch (e) { return {}; } } return JSON.parse(JSON.stringify(d)); }
 function publicCard(row) {
   const p = planOf(row);
@@ -241,8 +241,15 @@ function cleanData(d) {
     showcase: (Array.isArray(d.showcase) ? d.showcase : []).slice(0, 9).map((x) => ({ photo: pic(x && x.photo), title: str(x && x.title, 60), price: str(x && x.price, 30) })).filter((x) => x.photo || x.title),
     video: /^(https?:\/\/)?(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(str(d.video, 200)) ? link(d.video) : "",
     brochure: { url: pic(d.brochure && d.brochure.url), name: str(d.brochure && d.brochure.name, 60) },
-    enquiry: !!d.enquiry
+    enquiry: !!d.enquiry,
+    order: [], titles: {}, colors: {}
   };
+  const SEC = ["about", "services", "address", "hours", "links", "video", "showcase", "gallery", "testi", "cert", "brochure", "enquiry", "social"];
+  (Array.isArray(d.order) ? d.order : []).forEach((k) => { if (SEC.includes(k) && !o.order.includes(k)) o.order.push(k); });
+  const TT = d.titles && typeof d.titles === "object" ? d.titles : {};
+  SEC.forEach((k) => { const v = str(TT[k], 40); if (v) o.titles[k] = v; });
+  const CC = d.colors && typeof d.colors === "object" ? d.colors : {};
+  ["name", "heading", "text"].forEach((k) => { if (/^#[0-9a-f]{6}$/i.test(String(CC[k] || ""))) o.colors[k] = String(CC[k]).toLowerCase(); });
   ["googleReview", "menu", "loyalty", "catalogue"].forEach((k) => { o.links[k] = link(d.links && d.links[k]); });
   const S = d.social && typeof d.social === "object" ? d.social : {};
   Object.keys(S).slice(0, 80).forEach((k) => {

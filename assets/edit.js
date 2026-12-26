@@ -170,6 +170,7 @@
     $("sms").checked = !!data.sms; $("enquiry").checked = !!data.enquiry;
     $("services").value = (data.services || []).join("\n"); $("video").value = data.video || "";
     $("pdfName").value = (data.brochure && data.brochure.name) || "";
+    drawSecs(); drawColors();
     drawShow(); drawTesti(); drawCerts(); drawPdf();
     drawPhotos(); drawHours(); drawGallery(); drawDesigns();
   }
@@ -199,6 +200,8 @@
     d.certificates = [].map.call(document.querySelectorAll("#certList .xrow"), function (r) {
       return { title: r.querySelector(".ct").value.trim(), by: r.querySelector(".cb").value.trim() };
     }).filter(function (c) { return c.title; });
+    if ($("secList").children.length) { keepSecs(); }
+    d.order = (data.order || []).slice(); d.titles = Object.assign({}, data.titles || {}); d.colors = Object.assign({}, data.colors || {});
     return d;
   }
   $("saveBtn").onclick = function () {
@@ -208,6 +211,88 @@
     api("save", { data: d }).then(function (j) { card = j; data = JSON.parse(JSON.stringify(j.data)); fill(); drawPlan(); toast("Card saved ✔"); })
       .catch(function (e) { toast(e.message); }).then(function () { btn.disabled = false; btn.textContent = "Save card"; });
   };
+
+  /* ---------- Section order & headings ---------- */
+  function drawSecs() {
+    if (!window.PREMIUM || !PREMIUM.ordered) return;
+    var T = data.titles || {}, list = PREMIUM.ordered(data.order);
+    $("secList").innerHTML = list.map(function (sx, i) {
+      return '<div class="sec" data-k="' + sx[0] + '"><button class="btn small" type="button" data-mv="-1" aria-label="Move up"' + (i ? "" : " disabled") + '>▲</button>' +
+        '<button class="btn small" type="button" data-mv="1" aria-label="Move down"' + (i < list.length - 1 ? "" : " disabled") + '>▼</button>' +
+        '<input maxlength="40" placeholder="' + esc(sx[2]) + '" value="' + esc(T[sx[0]] || "") + '" aria-label="Heading for ' + esc(sx[2]) + '"></div>';
+    }).join("");
+  }
+  function keepSecs() {
+    var rows = [].slice.call(document.querySelectorAll("#secList .sec"));
+    data.order = rows.map(function (r) { return r.dataset.k; });
+    data.titles = {};
+    rows.forEach(function (r) { var v = r.querySelector("input").value.trim(); if (v) data.titles[r.dataset.k] = v; });
+  }
+  $("secList").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-mv]"); if (!b) return;
+    keepSecs();
+    var k = b.closest(".sec").dataset.k, i = data.order.indexOf(k), j = i + (+b.dataset.mv);
+    if (j < 0 || j >= data.order.length) return;
+    data.order.splice(i, 1); data.order.splice(j, 0, k);
+    drawSecs();
+    var row = document.querySelector('#secList .sec[data-k="' + k + '"]'); if (row) row.scrollIntoView({ block: "nearest" });
+  });
+
+  /* ---------- Text colours (sliders) ---------- */
+  var COLORS = [["name", "Name"], ["heading", "Headings"], ["text", "Normal text"]];
+  function hsl2hex(h, s, l) {
+    s /= 100; l /= 100;
+    var f = function (n) { var k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); var c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return ("0" + Math.round(c * 255).toString(16)).slice(-2); };
+    return "#" + f(0) + f(8) + f(4);
+  }
+  function hex2hsl(hex) {
+    var r = parseInt(hex.substr(1, 2), 16) / 255, g = parseInt(hex.substr(3, 2), 16) / 255, b = parseInt(hex.substr(5, 2), 16) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, s = 0, dd = mx - mn;
+    if (dd) {
+      s = dd / (1 - Math.abs(2 * l - 1));
+      h = mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4;
+      h = (h * 60 + 360) % 360;
+    }
+    return [h, s * 100, l * 100];
+  }
+  // Slider 1: 0–100 = black → white, 100–1000 = rainbow. Slider 2: dark → light for the chosen colour.
+  function pick(hueVal, shade) {
+    hueVal = +hueVal;
+    if (hueVal <= 100) { var g = Math.round(hueVal * 2.55); var x = ("0" + g.toString(16)).slice(-2); return "#" + x + x + x; }
+    return hsl2hex((hueVal - 100) / 900 * 360, 90, +shade);
+  }
+  function drawColors() {
+    var C = data.colors || {};
+    $("colorList").innerHTML = COLORS.map(function (c) {
+      return '<div class="clr" data-k="' + c[0] + '"><div class="top"><span class="sw"></span><b>' + c[1] + '</b><button class="btn small" type="button" data-def>Default</button></div>' +
+        '<input type="range" class="hue" min="0" max="1000" aria-label="' + c[1] + ' colour"><input type="range" class="shade" min="8" max="92" aria-label="' + c[1] + ' light or dark"></div>';
+    }).join("");
+    document.querySelectorAll("#colorList .clr").forEach(function (box) {
+      var hex = C[box.dataset.k], hue = box.querySelector(".hue"), sh = box.querySelector(".shade");
+      if (hex) {
+        var hsl = hex2hsl(hex);
+        if (hsl[1] < 12) { hue.value = Math.round(hsl[2]); sh.value = 50; } else { hue.value = Math.round(100 + hsl[0] / 360 * 900); sh.value = Math.round(Math.min(92, Math.max(8, hsl[2]))); }
+      } else { hue.value = 400; sh.value = 45; }
+      showColor(box, hex);
+    });
+  }
+  function showColor(box, hex) {
+    var hue = box.querySelector(".hue"), sh = box.querySelector(".shade");
+    box.querySelector(".sw").style.background = hex || "";
+    hue.classList.toggle("dim", !hex); sh.classList.toggle("dim", !hex);
+    sh.classList.toggle("hidden", +hue.value <= 100);
+    sh.style.setProperty("--hue", hsl2hex((Math.max(100, +hue.value) - 100) / 900 * 360, 90, 50));
+  }
+  $("colorList").addEventListener("input", function (e) {
+    var box = e.target.closest(".clr"); if (!box) return;
+    var hex = pick(box.querySelector(".hue").value, box.querySelector(".shade").value);
+    data.colors = data.colors || {}; data.colors[box.dataset.k] = hex; showColor(box, hex);
+  });
+  $("colorList").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-def]"); if (!b) return;
+    var box = b.closest(".clr"); if (data.colors) delete data.colors[box.dataset.k]; showColor(box, "");
+    toast("Default colour – tap Save card");
+  });
 
   /* ---------- Premium lists ---------- */
   var rm = '<button class="btn small danger rm" type="button" data-rmrow aria-label="Remove">×</button>';

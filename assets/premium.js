@@ -29,6 +29,20 @@
   ];
   var OLD = { retail: "p1", corporate: "p2", creative: "p3" };
   function find(id) { id = OLD[id] || id; for (var i = 0; i < LIST.length; i++) if (LIST[i][0] === id) return LIST[i]; return LIST[0]; }
-  var api = { LIST: LIST, find: find };
+  /* Card sections the owner can move up/down and rename: [key, block id, default heading] */
+  var SECTIONS = [
+    ["about", "aboutBlock", "About"], ["services", "servicesBlock", "Services"], ["address", "addressBlock", "Address"],
+    ["hours", "hoursBlock", "Store Hours"], ["links", "linksBlock", "Quick Links"], ["video", "videoBlock", "Video"],
+    ["showcase", "showcaseBlock", "Showcase"], ["gallery", "galleryBlock", "Gallery"], ["testi", "testiBlock", "What customers say"],
+    ["cert", "certBlock", "Certificates & Awards"], ["brochure", "brochureBlock", "Brochure"], ["enquiry", "enquiryBlock", "Send an enquiry"],
+    ["social", "socialBlock", "Follow"]
+  ];
+  function ordered(order) {   // saved order first, then any missing sections in default order
+    var keys = SECTIONS.map(function (x) { return x[0]; }), out = [];
+    (order || []).forEach(function (k) { if (keys.indexOf(k) >= 0 && out.indexOf(k) < 0) out.push(k); });
+    keys.forEach(function (k) { if (out.indexOf(k) < 0) out.push(k); });
+    return out.map(function (k) { return SECTIONS[keys.indexOf(k)]; });
+  }
+  var api = { LIST: LIST, find: find, SECTIONS: SECTIONS, ordered: ordered };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.PREMIUM = api;
 })(this);

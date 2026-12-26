@@ -288,6 +288,20 @@
       else copy(cardUrl, "Link copied");
     };
 
+    /* Owner's section order, headings and text colours */
+    if (window.PREMIUM && PREMIUM.ordered) {
+      var T = d.titles || {}, sp = document.querySelector("#card .spacer");
+      PREMIUM.ordered(d.order).forEach(function (sx) {
+        var b = $(sx[1]); if (!b) return;
+        if (T[sx[0]]) b.querySelector("h2").textContent = T[sx[0]];
+        b.parentNode.insertBefore(b, sp);
+      });
+    }
+    var C = d.colors || {};
+    if (C.name) $("name").style.setProperty("color", C.name, "important");
+    if (C.heading) document.querySelectorAll("#card .block h2").forEach(function (h) { h.style.setProperty("color", C.heading, "important"); });
+    if (C.text) { $("card").style.setProperty("--text", C.text); $("card").style.color = C.text; }
+
     $("loading").classList.add("hidden");
     $("card").classList.remove("hidden");
     $("bottomBar").classList.remove("hidden");

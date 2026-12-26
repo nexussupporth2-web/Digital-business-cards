@@ -159,6 +159,8 @@
     document.querySelectorAll("[data-f]").forEach(function (el) { el.value = data[el.dataset.f] || ""; });
     var L = data.links || {}, S = data.social || {}, U = data.upi || {};
     document.querySelectorAll("[data-l]").forEach(function (el) { el.value = L[el.dataset.l] || ""; });
+    if (!Array.isArray(data.catalogues)) data.catalogues = L.catalogue ? [{ name: "", url: L.catalogue }] : [];
+    drawCats();
     document.querySelectorAll("[data-s]").forEach(function (el) { el.value = S[el.dataset.s] || ""; });
     countSocial();
     $("upiId").value = U.id || ""; $("upiName").value = U.name || "";
@@ -180,6 +182,8 @@
     document.querySelectorAll("[data-f]").forEach(function (el) { d[el.dataset.f] = el.value.trim(); });
     d.links = {}; d.social = {};
     document.querySelectorAll("[data-l]").forEach(function (el) { d.links[el.dataset.l] = el.value.trim(); });
+    keepCats();
+    d.catalogues = data.catalogues.map(function (c) { return { name: c.name.trim(), url: c.url.trim() }; }).filter(function (c) { return c.url; });
     document.querySelectorAll("[data-s]").forEach(function (el) { if (el.value.trim()) d.social[el.dataset.s] = el.value.trim(); });
     d.upi = { id: $("upiId").value.trim(), name: $("upiName").value.trim() };
     var th = document.querySelector('input[name="theme"]:checked'); d.theme = th ? th.value : (data.theme || "p1");
@@ -216,6 +220,25 @@
       .catch(function (e) { toast(e.message); }).then(function () { btn.disabled = false; btn.textContent = "Save card"; });
   };
 
+  /* ---------- Catalogue links (as many as wanted) ---------- */
+  function drawCats() {
+    $("catList").innerHTML = data.catalogues.map(function (c, i) {
+      return '<div class="catrow">' + '<button class="btn small danger rm" type="button" data-rmcat="' + i + '" aria-label="Remove">×</button>' +
+        '<label>Button name</label><input class="cn" maxlength="40" placeholder="Catalogue ' + (i + 1) + '" value="' + esc(c.name || "") + '">' +
+        '<label>Catalogue link</label><input class="cu" autocapitalize="none" placeholder="https://…" value="' + esc(c.url || "") + '"></div>';
+    }).join("");
+    $("addCat").classList.toggle("hidden", data.catalogues.length >= 20);
+  }
+  function keepCats() {
+    if (!data.catalogues) return;
+    data.catalogues = [].map.call(document.querySelectorAll("#catList .catrow"), function (r) { return { name: r.querySelector(".cn").value, url: r.querySelector(".cu").value }; });
+  }
+  $("addCat").onclick = function () { keepCats(); data.catalogues.push({ name: "", url: "" }); drawCats(); };
+  $("catList").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-rmcat]"); if (!b) return;
+    keepCats(); data.catalogues.splice(+b.dataset.rmcat, 1); drawCats();
+  });
+
   /* ---------- Section order & headings ---------- */
   function drawSecs() {
     if (!window.PREMIUM || !PREMIUM.ordered) return;
@@ -251,17 +274,20 @@
   }
   function defName(sx, key) { var x = PREMIUM.ordered(data).filter(function (s) { return s[0] === key; })[0]; return x ? x[2] : ""; }
   function headHtml(key) {
-    var T = data.titles || {};
-    return '<div class="xhead"><input maxlength="40" data-title="' + key + '" placeholder="' + esc(defName(null, key)) + '" value="' + esc(T[key] || "") + '" aria-label="Heading">' +
+    var T = data.titles || {}, keys = PREMIUM.ordered(data).map(function (s) { return s[0]; }), pos = keys.indexOf(key);
+    return '<div class="xhead"><button class="btn small mv" type="button" data-bmv="-1" data-k="' + key + '" aria-label="Move up"' + (pos > 0 ? "" : " disabled") + '>▲</button>' +
+      '<button class="btn small mv" type="button" data-bmv="1" data-k="' + key + '" aria-label="Move down"' + (pos < keys.length - 1 ? "" : " disabled") + '>▼</button><input maxlength="40" data-title="' + key + '" placeholder="' + esc(defName(null, key)) + '" value="' + esc(T[key] || "") + '" aria-label="Heading">' +
       '<button class="btn small danger" type="button" data-delx="' + key + '">Delete</button></div>';
   }
   function drawExtras() {
     if (!window.PREMIUM || !PREMIUM.normalize) return;
-    $("noteBoxes").innerHTML = data.notesList.map(function (n) {
+    var pos = PREMIUM.ordered(data).map(function (s) { return s[0]; });
+    var byPos = function (p) { return function (a, b) { return pos.indexOf(p + a.id) - pos.indexOf(p + b.id); }; };
+    $("noteBoxes").innerHTML = data.notesList.slice().sort(byPos("n_")).map(function (n) {
       return '<div class="xsec" data-id="' + n.id + '">' + headHtml("n_" + n.id) +
         '<textarea maxlength="2000" placeholder="Write anything you want to show on your card">' + esc(n.text || "") + "</textarea></div>";
     }).join("");
-    $("galBoxes").innerHTML = data.galleries.map(function (g) {
+    $("galBoxes").innerHTML = data.galleries.slice().sort(byPos("g_")).map(function (g) {
       return '<div class="xsec" data-id="' + g.id + '">' + headHtml("g_" + g.id) + '<div class="gphotos">' +
         g.photos.map(function (p, i) {
           return '<div class="gp" data-i="' + i + '"><div class="th" style="background-image:url(\'' + esc(p.url) + '\')"><button type="button" data-rmph aria-label="Remove photo">×</button></div>' +
@@ -276,6 +302,16 @@
   $("addGal").onclick = function () { keepSecs(); keepExtras(); data.galleries.push({ id: newKey(data.galleries), photos: [] }); drawExtras(); };
   var galTarget = null;
   function onExtrasClick(e) {
+    var mvb = e.target.closest("[data-bmv]");
+    if (mvb) {
+      keepExtras();
+      if (moveSec(mvb.dataset.k, +mvb.dataset.bmv)) {
+        drawExtras();
+        var box = document.querySelector('[data-bmv][data-k="' + mvb.dataset.k + '"]'); if (box) box.closest(".xsec").scrollIntoView({ block: "nearest" });
+        toast("Moved – tap Save card");
+      }
+      return;
+    }
     var del = e.target.closest("[data-delx]"), rmp = e.target.closest("[data-rmph]"), add = e.target.closest("[data-addph]");
     if (!del && !rmp && !add) return;
     keepSecs(); keepExtras();
@@ -302,13 +338,18 @@
       return p.then(function () { return upload(f, "gallery").then(function (u) { keepExtras(); g.photos.push({ url: u, text: "" }); drawExtras(); }); });
     }, Promise.resolve()).then(function () { toast("Photos added – tap Save card"); }).catch(function (er) { toast(er.message); });
   };
+  function moveSec(k, step) {
+    keepSecs();
+    var i = data.order.indexOf(k), j = i + step;
+    if (i < 0 || j < 0 || j >= data.order.length) return false;
+    data.order.splice(i, 1); data.order.splice(j, 0, k);
+    return true;
+  }
   $("secList").addEventListener("click", function (e) {
     var b = e.target.closest("[data-mv]"); if (!b) return;
-    keepSecs();
-    var k = b.closest(".sec").dataset.k, i = data.order.indexOf(k), j = i + (+b.dataset.mv);
-    if (j < 0 || j >= data.order.length) return;
-    data.order.splice(i, 1); data.order.splice(j, 0, k);
-    drawSecs();
+    var k = b.closest(".sec").dataset.k;
+    if (!moveSec(k, +b.dataset.mv)) return;
+    keepExtras(); drawExtras();
     var row = document.querySelector('#secList .sec[data-k="' + k + '"]'); if (row) row.scrollIntoView({ block: "nearest" });
   });
 

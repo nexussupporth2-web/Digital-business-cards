@@ -129,9 +129,8 @@
   <div class="box">
     <h2>Quick links</h2>
     <label for="lkReview">Google Review link</label><input id="lkReview" data-l="googleReview">
-    <label for="lkMenu">Digital Menu link</label><input id="lkMenu" data-l="menu">
-    <label for="lkLoyalty">Loyalty Card link</label><input id="lkLoyalty" data-l="loyalty">
-    <label for="lkCat">Catalogue link</label><input id="lkCat" data-l="catalogue">
+    <div id="catList"></div>
+    <button class="btn small" type="button" id="addCat" style="margin-top:10px">+ Add catalogue</button>
   </div>
 
   <!-- PREMIUM: EXTRA BUTTONS -->
@@ -224,7 +223,7 @@
   </div>
 </div>
 
-<p class="ver">Version 2.0.5</p>
+<p class="ver">Version 2.0.6</p>
 <div class="save-bar hidden" id="saveBar"><button class="btn primary block" id="saveBtn">Save card</button></div>
 <div class="toast hidden" id="toast"></div>
 <script src="/assets/pwtoggle.js"></script>

@@ -265,7 +265,9 @@ function cleanData(d) {
   SEC.forEach((k) => { const v = str(TT[k], 40); if (v) o.titles[k] = v; });
   const CC = d.colors && typeof d.colors === "object" ? d.colors : {};
   ["name", "heading", "text"].forEach((k) => { if (/^#[0-9a-f]{6}$/i.test(String(CC[k] || ""))) o.colors[k] = String(CC[k]).toLowerCase(); });
-  ["googleReview", "menu", "loyalty", "catalogue"].forEach((k) => { o.links[k] = link(d.links && d.links[k]); });
+  o.links.googleReview = link(d.links && d.links.googleReview);
+  const rawC = Array.isArray(d.catalogues) ? d.catalogues : (d.links && d.links.catalogue ? [{ name: "", url: d.links.catalogue }] : []);
+  o.catalogues = rawC.slice(0, 20).map((c) => ({ name: str(c && c.name, 40), url: link(c && c.url) })).filter((c) => c.url);
   const S = d.social && typeof d.social === "object" ? d.social : {};
   Object.keys(S).slice(0, 80).forEach((k) => {
     if (!/^[a-zA-Z]{1,30}$/.test(k)) return;

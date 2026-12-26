@@ -240,11 +240,12 @@
       $("hoursBlock").classList.remove("hidden");
     }
 
-    var L = d.links || {}, linkDefs = [
-      ["googleReview", "star", "Rate us on Google"], ["menu", "menu", "View Digital Menu"],
-      ["loyalty", "card", "Loyalty Card"], ["catalogue", "bag", "View Catalogue"]];
-    var linkHtml = linkDefs.filter(function (l) { return L[l[0]]; }).map(function (l) {
-      return '<a href="' + esc(L[l[0]]) + '" target="_blank" rel="noopener">' + icon(l[1]) + "<span>" + l[2] + "</span></a>";
+    var L = d.links || {}, lk = [];
+    if (L.googleReview) lk.push([L.googleReview, "star", "Rate us on Google"]);
+    var cats = Array.isArray(d.catalogues) ? d.catalogues : (L.catalogue ? [{ name: "", url: L.catalogue }] : []);
+    cats.forEach(function (c, i) { if (c && c.url) lk.push([c.url, "bag", c.name || "Catalogue " + (i + 1)]); });
+    var linkHtml = lk.map(function (l) {
+      return '<a href="' + esc(l[0]) + '" target="_blank" rel="noopener">' + icon(l[1]) + "<span>" + esc(l[2]) + "</span></a>";
     }).join("");
     if (linkHtml) { $("links").innerHTML = linkHtml; $("linksBlock").classList.remove("hidden"); }
 

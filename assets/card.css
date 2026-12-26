@@ -242,8 +242,8 @@ body.b-pills .actions a svg { width: 54px; height: 54px; padding: 15px; border-r
 /* Gallery strip – scrolls by itself right to left (touch and hold to pause) */
 .gstrip { overflow: hidden; margin: 0 -18px; padding: 0 0 4px; }
 .gtrack { display: flex; width: max-content; animation: gscroll 24s linear infinite; }
-.gtrack figure { flex: 0 0 auto; width: 170px; margin: 0 10px 0 0; }
-.gtrack img { display: block; width: 170px; height: 170px; object-fit: cover; border-radius: calc(var(--radius) - 4px); }
+.gtrack figure { flex: 0 0 auto; width: auto; margin: 0 10px 0 0; }
+.gtrack img { display: block; width: auto; max-width: none; height: 170px; object-fit: contain; border-radius: calc(var(--radius) - 4px); }
 .gtrack figcaption { margin-top: 6px; font-size: 13px; line-height: 1.35; color: var(--text); white-space: normal; }
 .gstrip:active .gtrack, .gstrip:hover .gtrack { animation-play-state: paused; }
 @keyframes gscroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }

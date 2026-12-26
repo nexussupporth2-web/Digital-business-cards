@@ -258,3 +258,28 @@ body.has-bg:not(.h-split) .hero h1, body.has-bg:not(.h-split) .role, body.has-bg
 body.has-bg #card .by, body.has-bg #card .by .ts {
   color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 12px rgba(0,0,0,.6);
 }
+
+/* Background photo on its own fixed layer (stays still on phones too) */
+body.has-bg { background-image: none !important; }
+.bglayer { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; pointer-events: none; }
+.actions.many { grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 8px; padding-left: 16px; padding-right: 16px; }
+.actions.many a { font-size: 11.5px; padding: 12px 2px; }
+
+/* "No boxes" – text straight on the background, colour picked by itself */
+body.nobox .block, body.nobox .actions a, body.nobox .cta-row a.alt { background: transparent !important; border-color: transparent !important; box-shadow: none !important; backdrop-filter: none !important; }
+body.nobox .block { text-align: center; font-weight: 600; }
+body.nobox .block h2 { font-weight: 800; font-size: 17px; color: var(--text); }
+body.nobox .hours li { justify-content: center; gap: 14px; }
+body.nobox .links a { background: transparent; justify-content: center; }
+body.nobox .links a::after { display: none; }
+body.nobox .certs li { justify-content: center; text-align: left; }
+body.nobox .testi blockquote { background: transparent; }
+body.nobox .nb-dark { --text: #fff; --muted: rgba(255,255,255,.85); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.55); }
+body.nobox .nb-light { --text: #111; --muted: rgba(0,0,0,.72); color: #111; text-shadow: 0 0 2px rgba(255,255,255,.9), 0 0 10px rgba(255,255,255,.7); }
+body.nobox .hero.nb-dark h1, body.nobox .hero.nb-dark .role, body.nobox .hero.nb-dark .company,
+body.nobox .by.nb-dark, body.nobox .by.nb-dark .ts { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.55); }
+body.nobox .hero.nb-light h1, body.nobox .hero.nb-light .role, body.nobox .hero.nb-light .company,
+body.nobox .by.nb-light, body.nobox .by.nb-light .ts { color: #111; text-shadow: 0 0 2px rgba(255,255,255,.9), 0 0 10px rgba(255,255,255,.7); }
+body.nobox .actions a span, body.nobox .block p, body.nobox .block li { color: var(--text); }
+body.nobox input, body.nobox textarea, body.nobox .enquiry button { text-shadow: none; }
+body.nobox .avatar { text-shadow: none; }

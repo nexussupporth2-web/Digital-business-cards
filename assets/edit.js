@@ -170,7 +170,7 @@
     data.showcase = data.showcase || []; data.testimonials = data.testimonials || []; data.certificates = data.certificates || [];
     $("booking").value = data.booking || ""; $("bookingLabel").value = data.bookingLabel || "";
     $("ctaText").value = (data.cta && data.cta.text) || ""; $("ctaUrl").value = (data.cta && data.cta.url) || "";
-    $("sms").checked = !!data.sms; $("enquiry").checked = !!data.enquiry;
+    $("sms").checked = !!data.sms; $("noBoxes").checked = !!data.noBoxes; $("enquiry").checked = !!data.enquiry;
     $("services").value = (data.services || []).join("\n"); $("video").value = data.video || "";
     $("pdfName").value = (data.brochure && data.brochure.name) || "";
     drawExtras(); drawColors();
@@ -192,7 +192,7 @@
     }).filter(function (h) { return h.day || h.time; });
     d.booking = $("booking").value.trim(); d.bookingLabel = $("bookingLabel").value.trim();
     d.cta = { text: $("ctaText").value.trim(), url: $("ctaUrl").value.trim() };
-    d.sms = $("sms").checked; d.enquiry = $("enquiry").checked;
+    d.sms = $("sms").checked; d.noBoxes = $("noBoxes").checked; d.enquiry = $("enquiry").checked;
     d.services = $("services").value.split(/\n|,/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 20);
     d.video = $("video").value.trim();
     d.brochure = { url: (data.brochure && data.brochure.url) || "", name: $("pdfName").value.trim() };

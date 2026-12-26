@@ -195,7 +195,7 @@ function planOf(row) {
   if (now <= fu) return { plan: "free", freeUntil: row.free_until, daysLeft: Math.ceil((fu - now) / DAY), nfcActive: false };
   return { plan: "inactive", freeUntil: row.free_until, daysLeft: 0, nfcActive: false };
 }
-const PREMIUM_ONLY = ["cover", "background", "gallery", "theme", "booking", "bookingLabel", "cta", "sms", "services", "testimonials", "certificates", "showcase", "video", "brochure", "enquiry", "order", "titles", "colors", "notes", "galleries", "notesList"];
+const PREMIUM_ONLY = ["cover", "background", "gallery", "theme", "booking", "bookingLabel", "cta", "sms", "services", "testimonials", "certificates", "showcase", "video", "brochure", "enquiry", "order", "titles", "colors", "notes", "galleries", "notesList", "noBoxes"];
 function dataOf(row) { const d = row.data; if (!d) return {}; if (typeof d === "string") { try { return JSON.parse(d); } catch (e) { return {}; } } return JSON.parse(JSON.stringify(d)); }
 function publicCard(row) {
   const p = planOf(row);
@@ -233,7 +233,7 @@ function cleanData(d) {
     links: {}, social: {},
     booking: link(d.booking), bookingLabel: str(d.bookingLabel, 40),
     cta: { text: str(d.cta && d.cta.text, 40), url: link(d.cta && d.cta.url) },
-    sms: !!d.sms,
+    sms: !!d.sms, noBoxes: !!d.noBoxes,
     services: (Array.isArray(d.services) ? d.services : []).map((x) => str(x, 40)).filter(Boolean).slice(0, 20),
     testimonials: (Array.isArray(d.testimonials) ? d.testimonials : []).slice(0, 5).map((t) => ({ name: str(t && t.name, 60), text: str(t && t.text, 300) })).filter((t) => t.text),
     certificates: (Array.isArray(d.certificates) ? d.certificates : []).slice(0, 10).map((c) => ({ title: str(c && c.title, 100), by: str(c && c.by, 80) })).filter((c) => c.title),

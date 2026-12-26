@@ -209,7 +209,13 @@
     var tc = document.querySelector('meta[name="theme-color"]');
     if (tc) tc.setAttribute("content", getComputedStyle(document.body).getPropertyValue("--bg").trim());
 
-    if (d.background) { document.body.classList.add("has-bg"); document.body.style.backgroundImage = "linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)), url('" + absUrl(d.background) + "')"; }
+    if (d.background) {
+      document.body.classList.add("has-bg");
+      var layer = document.createElement("div"); layer.className = "bglayer";
+      layer.style.backgroundImage = "linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)), url('" + absUrl(d.background) + "')";
+      document.body.insertBefore(layer, document.body.firstChild);
+    }
+    if (d.noBoxes) document.body.classList.add("nobox");
     var heroPic = tpl[2] === "overlay" ? (d.photo || d.cover) : d.cover;   // overlay style writes the name over the photo
     if (heroPic) { $("cover").style.backgroundImage = "url('" + absUrl(heroPic) + "')"; $("cover").classList.add("has-img"); }
     if (d.photo) $("avatar").style.backgroundImage = "url('" + absUrl(d.photo) + "')";
@@ -226,8 +232,10 @@
     var maps = d.mapsUrl || (d.address ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(d.address) : "");
     if (maps) acts.push([maps, "map", "Directions", d.address || ""]);
     if (d.website) acts.push([d.website, "web", "Website", d.website.replace(/^https?:\/\//, "").replace(/\/$/, "")]);
+    if (d.upi && d.upi.id) acts.push(["#pay", "rupee", "UPI", d.upi.id]);
+    $("actions").classList.toggle("many", acts.length >= 5);
     $("actions").innerHTML = acts.map(function (a) {
-      var ext = /^https?:/.test(a[0]) ? ' target="_blank" rel="noopener"' : "";
+      var ext = /^https?:/.test(a[0]) ? ' target="_blank" rel="noopener"' : (a[0] === "#pay" ? ' id="payTile"' : "");
       return '<a href="' + esc(a[0]) + '"' + ext + ">" + icon(a[1]) + "<span>" + a[2] + (a[3] ? '<small class="val">' + esc(a[3]) + "</small>" : "") + "</span></a>";
     }).join("");
 
@@ -281,11 +289,10 @@
     /* UPI */
     if (d.upi && d.upi.id) {
       var upiLink = "upi://pay?pa=" + d.upi.id.trim() + "&pn=" + encodeURIComponent(d.upi.name || d.company || d.name) + "&cu=INR";
-      $("payBtn").classList.remove("hidden");
       $("payName").textContent = d.upi.name || d.company || d.name;
       $("upiId").textContent = d.upi.id;
       $("openUpi").href = upiLink;
-      $("payBtn").onclick = function () { drawQr($("payQr"), upiLink); open("paySheet"); };
+      $("payTile").onclick = function (e) { e.preventDefault(); drawQr($("payQr"), upiLink); open("paySheet"); };
       $("copyUpi").onclick = function () { copy(d.upi.id, "UPI ID copied"); };
     }
 
@@ -322,6 +329,49 @@
     $("loading").classList.add("hidden");
     $("card").classList.remove("hidden");
     $("bottomBar").classList.remove("hidden");
+    if (d.noBoxes) autoText(d);
+  }
+
+  /* No-boxes mode: pick dark or white text for each part, from how light the photo is behind it */
+  function autoText(d) {
+    if (d.colors && d.colors.text) return;   // owner chose a text colour – keep it
+    var parts = [].slice.call(document.querySelectorAll("#card .block, #card .actions, #card .cta-row, #card .by"));
+    var hero = document.querySelector("#card .hero");
+    if (!document.body.classList.contains("h-split") && !document.body.classList.contains("h-overlay")) parts.unshift(hero);
+    function setL(el, light) { el.classList.toggle("nb-light", light); el.classList.toggle("nb-dark", !light); }
+    function lumOf(r, g, b) { return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; }
+    if (!d.background) {   // plain style colour behind
+      var m = getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255, 255, 255];
+      var light = lumOf(+m[0], +m[1], +m[2]) > 0.55;
+      parts.forEach(function (el) { setL(el, light); });
+      return;
+    }
+    parts.forEach(function (el) { setL(el, false); });   // white text until the photo is checked
+    var img = new Image(); img.crossOrigin = "anonymous";
+    img.onload = function () {
+      var cw = 80, ch = Math.max(1, Math.round(80 * img.height / img.width)), c = document.createElement("canvas"), px;
+      c.width = cw; c.height = ch;
+      try { var x = c.getContext("2d"); x.drawImage(img, 0, 0, cw, ch); px = x.getImageData(0, 0, cw, ch).data; } catch (e) { return; }
+      function check() {
+        var vw = innerWidth, vh = innerHeight, s = Math.max(vw / img.width, vh / img.height);
+        var ox = (vw - img.width * s) / 2, oy = (vh - img.height * s) / 2, k = cw / img.width;
+        parts.forEach(function (el) {
+          var r = el.getBoundingClientRect(), t = Math.max(0, r.top), b = Math.min(vh, r.bottom);
+          if (b <= t || el.offsetParent === null) return;
+          var sum = 0, n = 0;
+          for (var i = 0; i < 5; i++) for (var j = 0; j < 4; j++) {
+            var vx = r.left + (i + 0.5) * r.width / 5, vy = t + (j + 0.5) * (b - t) / 4;
+            var ix = Math.min(cw - 1, Math.max(0, Math.floor((vx - ox) / s * k))), iy = Math.min(ch - 1, Math.max(0, Math.floor((vy - oy) / s * k)));
+            var p = (iy * cw + ix) * 4; sum += lumOf(px[p], px[p + 1], px[p + 2]); n++;
+          }
+          setL(el, sum / n * 0.75 > 0.5);   // 0.75 = the soft dark layer over the photo
+        });
+      }
+      var busy = false;
+      function soon() { if (busy) return; busy = true; requestAnimationFrame(function () { busy = false; check(); }); }
+      addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); check();
+    };
+    img.src = absUrl(d.background);
   }
 
   function open(id) { $(id).classList.remove("hidden"); }

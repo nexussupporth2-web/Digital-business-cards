@@ -185,7 +185,7 @@
   function extraBlock(sx) {
     var it = sx[4];
     if (sx[3] === "divider") {
-      var dv = document.createElement("div"), u = "url('/assets/dividers/s" + (it.design || 1) + ".png')";
+      var dv = document.createElement("div"), u = "url('" + PREMIUM.divider(it.design) + "')";
       dv.className = "divider"; dv.setAttribute("aria-hidden", "true");
       dv.style.webkitMaskImage = u; dv.style.maskImage = u;
       return dv;

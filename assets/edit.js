@@ -302,7 +302,7 @@
     }).join("");
     $("divBoxes").innerHTML = data.dividers.slice().sort(byPos("d_")).map(function (v) {
       var btns = "";
-      for (var i = 1; i <= 9; i++) btns += '<button type="button" data-dsg="' + i + '" class="' + (v.design === i ? "on" : "") + '" aria-label="Design ' + i + '"><img alt="" src="/assets/dividers/s' + i + '.png"></button>';
+      for (var i = 1; i <= 9; i++) btns += '<button type="button" data-dsg="' + i + '" class="' + (v.design === i ? "on" : "") + '" aria-label="Design ' + i + '"><img alt="" src="' + PREMIUM.divider(i) + '"></button>';
       return '<div class="xsec" data-id="' + v.id + '"><div class="xhead">' + moveBtns("d_" + v.id) + '<span class="lbl">Separator</span>' +
         '<button class="btn small danger" type="button" data-delx="d_' + v.id + '">Delete</button></div><div class="dsg">' + btns + "</div></div>";
     }).join("");

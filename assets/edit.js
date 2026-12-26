@@ -243,14 +243,49 @@
   function drawSecs() {
     if (!window.PREMIUM || !PREMIUM.ordered) return;
     var T = data.titles || {}, list = PREMIUM.ordered(data);
-    $("secList").innerHTML = list.map(function (sx, i) {
-      return '<div class="sec" data-k="' + sx[0] + '"><button class="btn small" type="button" data-mv="-1" aria-label="Move up"' + (i ? "" : " disabled") + '>▲</button>' +
-        '<button class="btn small" type="button" data-mv="1" aria-label="Move down"' + (i < list.length - 1 ? "" : " disabled") + '>▼</button>' +
-        (sx[3] === "divider" ? '<span class="lbl">— Separator —</span></div>' :
-        '<input maxlength="40" data-title="' + sx[0] + '" placeholder="' + esc(sx[2]) + '" value="' + esc(T[sx[0]] || "") + '" aria-label="Heading for ' + esc(sx[2]) + '"></div>') +
-        (sx[3] === "divider" ? "" : sepRow(sx[0]));
+    $("secList").innerHTML = list.map(function (sx) {
+      var row = '<div class="sec" data-k="' + sx[0] + '">' +
+        (sx[3] === "divider" ? '<span class="lbl">— Separator —</span>' :
+        '<input maxlength="40" data-title="' + sx[0] + '" placeholder="' + esc(sx[2]) + '" value="' + esc(T[sx[0]] || "") + '" aria-label="Heading for ' + esc(sx[2]) + '">') +
+        '<span class="dragh" role="button" tabindex="0" aria-label="Press and hold, then drag to move this section" title="Press and hold, then drag">≡</span></div>';
+      return row + (sx[3] === "divider" ? "" : sepRow(sx[0]));
     }).join("");
   }
+  // Press and hold the ≡ handle, then drag a section (with its separator row) up or down
+  (function () {
+    var drag = null, timer = null;
+    function clearTimer() { if (timer) { clearTimeout(timer); timer = null; } }
+    $("secList").addEventListener("pointerdown", function (e) {
+      var h = e.target.closest(".dragh"); if (!h) return;
+      var row = h.closest(".sec"), next = row.nextElementSibling;
+      drag = { h: h, row: row, pair: [row].concat(next && next.classList.contains("secsep") ? [next] : []), y: e.clientY, armed: false };
+      try { h.setPointerCapture(e.pointerId); } catch (x) {}
+      timer = setTimeout(function () {                      // held for a moment: drag starts
+        if (!drag) return; drag.armed = true; drag.pair.forEach(function (x) { x.classList.add("dragging"); });
+        if (navigator.vibrate) navigator.vibrate(15);
+      }, 350);
+    });
+    $("secList").addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      if (!drag.armed) { if (Math.abs(e.clientY - drag.y) > 10) { clearTimer(); drag = null; } return; }
+      e.preventDefault();
+      var before = null, rows = [].slice.call($("secList").querySelectorAll(".sec")).filter(function (r) { return drag.pair.indexOf(r) < 0; });
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i].getBoundingClientRect();
+        if (e.clientY < r.top + r.height / 2) { before = rows[i]; break; }
+      }
+      if (before === drag.row) return;
+      drag.pair.forEach(function (x) { $("secList").insertBefore(x, before); });   // before = null moves to the end
+    });
+    function finish() {
+      clearTimer();
+      if (!drag) return;
+      var was = drag.armed; drag.pair.forEach(function (x) { x.classList.remove("dragging"); }); drag = null;
+      if (was) { keepSecs(); drawSecs(); toast("Moved – tap Save card"); }
+    }
+    $("secList").addEventListener("pointerup", finish);
+    $("secList").addEventListener("pointercancel", finish);
+  })();
   function keepSecs() {
     var rows = [].slice.call(document.querySelectorAll("#secList .sec"));
     data.order = rows.map(function (r) { return r.dataset.k; });

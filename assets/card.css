@@ -292,3 +292,6 @@ body.nobox .avatar { text-shadow: none; }
 
 .gblock > h2 { text-transform: uppercase; font-weight: 700; }
 .gblock > p { margin-top: 10px; }
+.gblock .gsub + .gsub { margin-top: 18px; }
+.gblock .gsub h3 { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; margin: 0 0 8px; }
+.gblock .gsub p { margin-top: 8px; }

@@ -57,7 +57,7 @@
     if (Array.isArray(d.order)) d.order = d.order.filter(function (k) { return String(k).indexOf("d_") !== 0; });
     var T = d.titles = d.titles || {}, map = { gallery: "g_main", notes: "n_main" };
     Object.keys(map).forEach(function (k) { if (T[k] && !T[map[k]]) T[map[k]] = T[k]; delete T[k]; });
-    if (Array.isArray(d.order)) d.order = d.order.map(function (k) { return map[k] || k; });
+    if (Array.isArray(d.order)) d.order = d.order.map(function (k) { k = map[k] || k; return /^g_/.test(k) ? "galleries" : k; });
     delete d.gallery; delete d.notes;
     return d;
   }
@@ -65,7 +65,7 @@
   function allSections(d) {
     var out = [];
     SECTIONS.forEach(function (x) {
-      if (x[0] === "gallery") (d.galleries || []).forEach(function (g, i) { out.push(["g_" + g.id, "", "Gallery" + (i ? " " + (i + 1) : ""), "gallery", g]); });
+      if (x[0] === "gallery") { if ((d.galleries || []).length) out.push(["galleries", "", "Gallery", "group", d]); }
       else if (x[0] === "notes") (d.notesList || []).forEach(function (n, i) { out.push(["n_" + n.id, "", "Notes" + (i ? " " + (i + 1) : ""), "notes", n]); });
       else out.push([x[0], x[1], x[2], "fixed"]);
     });

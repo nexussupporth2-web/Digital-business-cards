@@ -197,15 +197,18 @@
       s.innerHTML = "<h2></h2><p></p>"; s.querySelector("p").textContent = it.text;
       return s;
     }
-    var ph = (it.photos || []).filter(function (p) { return p.url; });
-    if (!ph.length) return null;
-    var one = ph.map(function (p) {
-      return "<figure><img loading=\"lazy\" alt=\"\" src=\"" + esc(absUrl(p.url)) + "\"></figure>";
-    });
-    var half = one.slice(); while (half.length < 4) half = half.concat(one);   // long enough to loop smoothly
+    if (sx[3] !== "group") return null;
+    var TT = it.titles || {};
+    var gs = (it.galleries || []).filter(function (g) { return (g.photos || []).some(function (p) { return p.url; }); });
+    if (!gs.length) return null;
     s.classList.add("gblock");
-    s.innerHTML = '<h2></h2><div class="gstrip"><div class="gtrack" style="animation-duration:' + (half.length * 4) + 's">' + half.join("") + half.join("") + "</div></div>" + (it.desc ? "<p></p>" : "");
-    if (it.desc) s.querySelector("p").textContent = it.desc;
+    s.innerHTML = "<h2></h2>" + gs.map(function (g) {
+      var one = g.photos.filter(function (p) { return p.url; }).map(function (p) {
+        return "<figure><img loading=\"lazy\" alt=\"\" src=\"" + esc(absUrl(p.url)) + "\"></figure>";
+      });
+      var half = one.slice(); while (half.length < 4) half = half.concat(one);   // long enough to loop smoothly
+      return '<div class="gsub"><h3>' + esc(TT["g_" + g.id] || "Gallery") + '</h3><div class="gstrip"><div class="gtrack" style="animation-duration:' + (half.length * 4) + 's">' + half.join("") + half.join("") + "</div></div>" + (g.desc ? "<p>" + esc(g.desc) + "</p>" : "") + "</div>";
+    }).join("");
     return s;
   }
 

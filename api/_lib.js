@@ -263,9 +263,9 @@ function cleanData(d) {
     const n = parseInt(d.sepGaps[k], 10);
     if (/^[a-z_][a-z0-9_]{0,20}$/i.test(k) && n >= 1 && n <= 10) o.sepGaps[k] = n;
   });
-  const SEC = ["about", "services", "address", "hours", "links", "video", "showcase", "testi", "cert", "brochure", "enquiry", "social"]
+  const SEC = ["about", "services", "address", "hours", "links", "video", "showcase", "testi", "cert", "brochure", "enquiry", "social", "galleries"]
     .concat(o.galleries.map((g) => "g_" + g.id), o.notesList.map((n) => "n_" + n.id));
-  (Array.isArray(d.order) ? d.order : []).map((k) => map[k] || k).forEach((k) => { if (SEC.includes(k) && !o.order.includes(k)) o.order.push(k); });
+  (Array.isArray(d.order) ? d.order : []).map((k) => { k = map[k] || k; return /^g_/.test(k) ? "galleries" : k; }).forEach((k) => { if (SEC.includes(k) && !o.order.includes(k)) o.order.push(k); });
   const TT = Object.assign({}, d.titles && typeof d.titles === "object" ? d.titles : {});
   Object.keys(map).forEach((k) => { if (TT[k] && !TT[map[k]]) TT[map[k]] = TT[k]; });
   SEC.forEach((k) => { const v = str(TT[k], 40); if (v) o.titles[k] = v; });

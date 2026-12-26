@@ -290,6 +290,7 @@
   // Only sections that have content are shown on the card, so only those get a gap here
   function shows(k) {
     var d = data, g = k.charAt(0) === "g" ? (d.galleries || []).filter(function (x) { return "g_" + x.id === k; })[0] : null;
+    if (k === "galleries") return !!(d.galleries && d.galleries.some(function (x) { return x.photos && x.photos.length; }));
     var n = k.charAt(0) === "n" ? (d.notesList || []).filter(function (x) { return "n_" + x.id === k; })[0] : null;
     switch (k) {
       case "about": return !!d.about;
@@ -337,13 +338,22 @@
       return '<div class="xsec" data-id="' + n.id + '">' + headHtml("n_" + n.id) +
         '<textarea maxlength="2000" placeholder="Write anything you want to show on your card">' + esc(n.text || "") + "</textarea></div>";
     }).join("");
-    $("galBoxes").innerHTML = data.galleries.slice().sort(byPos("g_")).map(function (g) {
-      return '<div class="xsec" data-id="' + g.id + '">' + headHtml("g_" + g.id) + '<div class="gphotos">' +
-        g.photos.map(function (p, i) {
+    var T0 = data.titles || {};
+    var gl = data.galleries.map(function (g, gi) {
+      return '<div class="xsec" data-id="' + g.id + '"><div class="xhead">' +
+        '<button class="btn small mv" type="button" data-gmv="-1" aria-label="Move up"' + (gi ? "" : " disabled") + '>▲</button>' +
+        '<button class="btn small mv" type="button" data-gmv="1" aria-label="Move down"' + (gi < data.galleries.length - 1 ? "" : " disabled") + '>▼</button>' +
+        '<input maxlength="40" data-title="g_' + g.id + '" placeholder="Title, e.g. Kids wear" value="' + esc(T0["g_" + g.id] || "") + '" aria-label="Gallery title">' +
+        '<button class="btn small danger" type="button" data-delx="g_' + g.id + '">Delete</button></div>' +
+        '<div class="gphotos">' + g.photos.map(function (p, i) {
           return '<div class="gp" data-i="' + i + '"><div class="th" style="background-image:url(\'' + esc(p.url) + '\')"><button type="button" data-rmph aria-label="Remove photo">×</button></div></div>';
         }).join("") + '</div><button class="btn small" type="button" data-addph' + (g.photos.length >= 30 ? ' disabled' : "") + '>+ Add photos</button>' +
-        '<label>Description for this gallery (optional)</label><textarea class="gdesc" maxlength="300" placeholder="One description for all the photos and the title">' + esc(g.desc || "") + '</textarea></div>';
+        '<label>Description for this title and its pictures (optional)</label><textarea class="gdesc" maxlength="300" placeholder="One description for the title and all its pictures">' + esc(g.desc || "") + '</textarea></div>';
     }).join("");
+    $("galBoxes").innerHTML = '<div class="ggroup"><div class="xhead">' +
+      '<button class="btn small mv" type="button" data-bmv="-1" data-k="galleries" aria-label="Move up">▲</button>' +
+      '<button class="btn small mv" type="button" data-bmv="1" data-k="galleries" aria-label="Move down">▼</button>' +
+      '<input maxlength="40" data-title="galleries" placeholder="Gallery" value="' + esc(T0.galleries || "") + '" aria-label="Gallery heading"></div>' + gl + '</div>';
     $("addNote").classList.toggle("hidden", data.notesList.length >= 20);
     $("addGal").classList.toggle("hidden", data.galleries.length >= 20);
     drawSecs();
@@ -357,7 +367,7 @@
       keepExtras();
       if (moveSec(mvb.dataset.k, +mvb.dataset.bmv)) {
         drawExtras();
-        var box = document.querySelector('[data-bmv][data-k="' + mvb.dataset.k + '"]'); if (box) box.closest(".xsec").scrollIntoView({ block: "nearest" });
+        var box = document.querySelector('[data-bmv][data-k="' + mvb.dataset.k + '"]'); if (box) box.closest(".xsec, .ggroup").scrollIntoView({ block: "nearest" });
         toast("Moved – tap Save card");
       }
       return;
@@ -380,6 +390,13 @@
   }
   $("noteBoxes").addEventListener("click", onExtrasClick);
   $("galBoxes").addEventListener("click", onExtrasClick);
+  $("galBoxes").addEventListener("click", function (e) {   // move a gallery up or down inside the Gallery section
+    var b = e.target.closest("[data-gmv]"); if (!b) return;
+    keepExtras();
+    var i = data.galleries.map(function (x) { return x.id; }).indexOf(b.closest(".xsec").dataset.id), j = i + (+b.dataset.gmv);
+    if (i < 0 || j < 0 || j >= data.galleries.length) return;
+    data.galleries.splice(j, 0, data.galleries.splice(i, 1)[0]); drawExtras(); toast("Moved – tap Save card");
+  });
   $("fGallery").onchange = function () {
     var g = data.galleries.filter(function (x) { return x.id === galTarget; })[0];
     var files = [].slice.call(this.files, 0, g ? 30 - g.photos.length : 0); this.value = ""; if (!files.length) return;

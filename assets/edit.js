@@ -54,7 +54,10 @@
       card = j; data = JSON.parse(JSON.stringify(j.data || {}));
       fill(); drawPlan(); loadEnquiries();
       $("mainView").classList.remove("hidden"); $("saveBar").classList.remove("hidden");
-    }).catch(function (e) { toast(e.message); if (!token) $("loginView").classList.remove("hidden"); });
+    }).catch(function (e) {
+      if (!isAdmin) { try { localStorage.removeItem("dc_card"); } catch (x) {} token = ""; }
+      $("lgErr").textContent = e.message; $("loginView").classList.remove("hidden");
+    });
   }
 
   /* ---------- Plan ---------- */

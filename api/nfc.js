@@ -8,7 +8,7 @@ const page = (res, t, m) => {
 };
 module.exports = async (req, res) => {
   const id = String(req.query.id || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  const row = id ? await L.db.cardBy("nfc_id", id) : null;
+  let row = null; try { row = id ? await L.db.cardBy("nfc_id", id) : null; } catch (e) { return page(res, "Please try again", e.message); }
   if (!row) return page(res, "NFC card not linked", "This NFC card is not linked to any digital card yet.");
   if (!L.planOf(row).nfcActive) return page(res, "NFC card inactive", "This NFC card needs renewal. Please contact the card owner.");
   res.statusCode = 302; res.setHeader("Location", "/c/" + row.slug); res.setHeader("Cache-Control", "no-store"); res.end();

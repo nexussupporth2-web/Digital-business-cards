@@ -8,6 +8,8 @@ const SB_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
 const SB_KEY = process.env.SUPABASE_SECRET_KEY || "";
 const BUCKET = "card-files";
 const useSupabase = !!(SB_URL && SB_KEY);
+const ON_LIVE_SITE = !!process.env.VERCEL;   // on the live site the database must be connected
+function needDb() { if (!useSupabase && ON_LIVE_SITE) throw new Error("Database not connected. Add SUPABASE_URL and SUPABASE_SECRET_KEY in the hosting settings, then redeploy."); }
 
 /* ---------------- HTTP helpers ---------------- */
 function send(res, status, obj) {
@@ -68,14 +70,17 @@ function lsave(d) { fs.writeFileSync(LOCAL, JSON.stringify(d)); }
 
 const db = {
   async card(slug) {
+    needDb();
     if (useSupabase) return (await sb("GET", "cards?slug=eq." + E(slug) + "&select=*"))[0] || null;
     return ldb().cards[slug] || null;
   },
   async cardBy(field, value) {   // field: mobile | email | nfc_id
+    needDb();
     if (useSupabase) return (await sb("GET", "cards?" + field + "=eq." + E(value) + "&select=*"))[0] || null;
     return Object.values(ldb().cards).find((c) => c[field] === value) || null;
   },
   async listCards(q) {
+    needDb();
     if (useSupabase) {
       const f = q ? "&or=(" + ["owner_name", "mobile", "email", "slug"].map((k) => k + ".ilike.*" + E(q.replace(/[*,()]/g, "")) + "*").join(",") + ")" : "";
       return sb("GET", "cards?select=slug,pin,owner_name,mobile,email,data,free_until,premium,nfc_id,nfc_until,views,created_at&order=created_at.desc&limit=200" + f);
@@ -104,6 +109,7 @@ const db = {
     const d = ldb(); if (d.cards[slug]) { d.cards[slug].views = (d.cards[slug].views || 0) + 1; lsave(d); }
   },
   async settings() {
+    needDb();
     if (useSupabase) return (await sb("GET", "settings?id=eq.1&select=upi,mobile,price_premium,price_nfc,free_days"))[0] || {};
     return ldb().settings;
   },
@@ -201,7 +207,7 @@ function publicCard(row) {
 // Card from the database, or a sample card file in /cards
 async function loadCard(req, slug) {
   if (!slug) return { row: null, d: null };
-  let row = null; try { row = await db.card(slug); } catch (e) { console.error(e.message); }
+  let row = null; try { row = await db.card(slug); } catch (e) { console.error(e.message); }   // sample cards below still work
   if (row) return { row, d: publicCard(row) };
   const t = await readText(req, "cards/" + slug + ".json");
   if (!t) return { row: null, d: null };

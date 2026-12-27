@@ -48,6 +48,16 @@ module.exports = async (req, res) => {
         while (rows.length < n) { const code = L.newCode(); if (!seen.has(code)) { seen.add(code); rows.push({ code, type, created_at: L.nowIso() }); } }
         await L.db.insertCodes(rows); return L.send(res, 200, { codes: rows });
       }
+      case "renumber": {   // one batch of up to 200 cards that still have a name link; numeric links are left alone
+        const rows = await L.db.listCards("");
+        const old = rows.filter((c) => !/^\d+$/.test(c.slug));
+        let done = 0;
+        for (const c of old) {
+          let n; do { n = String(100000 + Math.floor(Math.random() * 900000)); } while (await L.db.card(n));
+          await L.db.renumberCard(c.slug, n); done++;
+        }
+        return L.send(res, 200, { done });
+      }
       case "listCodes": return L.send(res, 200, { codes: await L.db.listCodes() });
       case "deleteCode": await L.db.deleteUnusedCode(L.cleanCode(b.code)); return L.send(res, 200, { ok: true });
       case "getSettings": return L.send(res, 200, { settings: await L.db.settings() });

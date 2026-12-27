@@ -100,6 +100,22 @@ const db = {
     if (useSupabase) return (await sb("PATCH", "cards?slug=eq." + E(slug), patch, "return=representation"))[0] || null;
     const d = ldb(); if (!d.cards[slug]) return null; Object.assign(d.cards[slug], patch); lsave(d); return d.cards[slug];
   },
+  async renumberCard(oldSlug, newSlug) {   // copies the card under the new number, then removes the old row
+    if (useSupabase) {
+      const row = (await sb("GET", "cards?slug=eq." + E(oldSlug) + "&select=*"))[0];
+      if (!row) return;
+      await sb("POST", "cards", Object.assign({}, row, { slug: newSlug }), "return=minimal");
+      await sb("PATCH", "enquiries?slug=eq." + E(oldSlug), { slug: newSlug }, "return=minimal");
+      await sb("PATCH", "codes?used_by=eq." + E(oldSlug), { used_by: newSlug }, "return=minimal");
+      await sb("DELETE", "cards?slug=eq." + E(oldSlug));
+      return;
+    }
+    const d = ldb(); const c = d.cards[oldSlug]; if (!c) return;
+    d.cards[newSlug] = Object.assign({}, c, { slug: newSlug }); delete d.cards[oldSlug];
+    Object.values(d.enquiries).forEach((q) => { if (q.slug === oldSlug) q.slug = newSlug; });
+    Object.values(d.codes).forEach((k) => { if (k.used_by === oldSlug) k.used_by = newSlug; });
+    lsave(d);
+  },
   async deleteCard(slug) {
     if (useSupabase) { await sb("DELETE", "cards?slug=eq." + E(slug)); await sb("DELETE", "enquiries?slug=eq." + E(slug)); return; }
     const d = ldb(); delete d.cards[slug]; Object.keys(d.enquiries).forEach((k) => { if (d.enquiries[k].slug === slug) delete d.enquiries[k]; }); lsave(d);

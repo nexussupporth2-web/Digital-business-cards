@@ -123,6 +123,17 @@
 
   /* ---------- Codes ---------- */
   var codes = [], filter = "unused";
+  $("renumBtn").onclick = function () {
+    if (!confirm("Give every existing card a new 6-digit link and QR code? Their old name links will stop working.")) return;
+    var total = 0;
+    (function step() {
+      api("renumber").then(function (j) {
+        total += j.done;
+        if (j.done > 0) return step();
+        toast(total + " cards given new links"); loadCards();
+      }).catch(function (e) { toast(e.message); });
+    })();
+  };
   $("gcBtn").onclick = function () {
     var btn = this; btn.disabled = true;
     api("genCodes", { type: $("gcPlan").value, count: $("gcCount").value }).then(function (j) {

@@ -122,7 +122,7 @@
     <div class="social" id="social"></div>
   </section>
 
-  <p class="by">Designed by<br><a class="ts" id="tsLink" href="https://techingensolutions.github.io/Techingen_solutions/#about" target="_blank" rel="noopener">TECHINGEN SOLUTIONS</a><br>V - 2.0.42<a class="need-app" href="https://techingensolutions.github.io/Techingen_solutions/#about" target="_blank" rel="noopener">NEED A APP FOR YOUR WORK<br><span id="clickWord">CLICK</span> HERE</a></p>
+  <p class="by">Designed by<br><a class="ts" id="tsLink" href="https://techingensolutions.github.io/Techingen_solutions/#about" target="_blank" rel="noopener">TECHINGEN SOLUTIONS</a><span class="ts-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M20 12H5M11 6l-6 6 6 6" fill="none" stroke="#e91e63" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><br>V - 2.0.41<a class="need-app" href="https://techingensolutions.github.io/Techingen_solutions/#about" target="_blank" rel="noopener">NEED A APP FOR YOUR WORK CLICK HERE</a></p>
   <div class="spacer"></div>
 </main>
 
@@ -174,34 +174,5 @@
 <script src="/assets/designs.js"></script>
 <script src="/assets/premium.js"></script>
 <script src="/assets/card.js"></script>
-<script>
-(function () {
-  // Bouncing arrow from the word CLICK up to the end of TECHINGEN SOLUTIONS.
-  var NS = "http://www.w3.org/2000/svg", svg = null;
-  function place() {
-    var a = document.getElementById("clickWord"), t = document.getElementById("tsLink");
-    if (!a || !t || !a.offsetParent) { if (svg) svg.style.display = "none"; return; }
-    var ra = a.getBoundingClientRect(), rt = t.getBoundingClientRect(), sx = window.scrollX, sy = window.scrollY;
-    var x1 = ra.left + ra.width / 2 + sx, y1 = ra.top - 4 + sy;
-    var x2 = rt.right + 6 + sx, y2 = rt.top + rt.height / 2 + sy;
-    var L = Math.min(x1, x2) - 12, T = Math.min(y1, y2) - 12, W = Math.abs(x1 - x2) + 24, H = Math.abs(y1 - y2) + 24;
-    if (!svg) {
-      svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "tsArrowSvg");
-      var defs = document.createElementNS(NS, "defs"), mk = document.createElementNS(NS, "marker"), hd = document.createElementNS(NS, "path"), pth = document.createElementNS(NS, "path");
-      mk.setAttribute("id", "tsAh"); mk.setAttribute("markerWidth", "10"); mk.setAttribute("markerHeight", "10"); mk.setAttribute("refX", "7"); mk.setAttribute("refY", "5"); mk.setAttribute("orient", "auto");
-      hd.setAttribute("d", "M0,0 L10,5 L0,10 z"); hd.setAttribute("fill", "#e91e63"); hd.setAttribute("stroke", "none"); mk.appendChild(hd); defs.appendChild(mk); svg.appendChild(defs);
-      pth.setAttribute("fill", "none"); pth.setAttribute("stroke", "#e91e63"); pth.setAttribute("stroke-width", "2.6"); pth.setAttribute("stroke-linecap", "round"); pth.setAttribute("marker-end", "url(#tsAh)"); svg.appendChild(pth);
-      document.body.appendChild(svg);
-    }
-    svg.style.display = "";
-    svg.style.left = L + "px"; svg.style.top = T + "px";
-    svg.setAttribute("width", W); svg.setAttribute("height", H); svg.style.width = W + "px"; svg.style.height = H + "px";
-    svg.setAttribute("viewBox", L + " " + T + " " + W + " " + H);
-    svg.querySelectorAll("path")[1].setAttribute("d", "M" + x1 + " " + y1 + " Q" + x1 + " " + y2 + " " + x2 + " " + y2);
-  }
-  addEventListener("load", place); addEventListener("resize", place);
-  setTimeout(place, 500); setTimeout(place, 1500);
-})();
-</script>
 </body>
 </html>

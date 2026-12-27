@@ -251,7 +251,7 @@ body.b-pills .actions a svg { width: 54px; height: 54px; padding: 15px; border-r
 
 /* Footer credit */
 .by { text-align: center; font-size: 12px; line-height: 1.6; color: var(--muted, #777); margin: 22px 0 8px; }
-.by .ts { font-weight: 700; letter-spacing: .04em; color: var(--text, #222); text-decoration: none; }
+.by .ts { font-weight: 700; letter-spacing: .04em; color: #1565c0; text-decoration: underline; }
 
 /* Text that sits straight on a background photo: always white with a soft dark outline so it stays readable */
 body.has-bg:not(.h-split) .hero h1, body.has-bg:not(.h-split) .role, body.has-bg:not(.h-split) .company,

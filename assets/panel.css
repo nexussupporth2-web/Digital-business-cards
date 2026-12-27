@@ -127,7 +127,7 @@ details.sg label { margin-top:8px; }
 
 .ver { line-height:1.6; }
 .ver .ts { font-weight:700; letter-spacing:.04em; color:var(--text, #1d2733); text-decoration:none; }
-.ver a.ts { color:var(--accent); text-decoration:underline; }
+.ver a.ts { color:#1565c0; text-decoration:underline; }
 .ver.end { margin-bottom:24px; }
 
 .dsg { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }

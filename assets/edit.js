@@ -172,7 +172,7 @@
     $("ctaText").value = (data.cta && data.cta.text) || ""; $("ctaUrl").value = (data.cta && data.cta.url) || "";
     $("sms").checked = !!data.sms; $("noBoxes").checked = !!data.noBoxes; $("enquiry").checked = !!data.enquiry;
     $("bgVeil").value = data.bgVeil == null ? 25 : data.bgVeil; $("bgVeilOut").textContent = $("bgVeil").value;
-    $("bgVeil").addEventListener("input", function () { $("bgVeilOut").textContent = this.value; });
+    $("bgVeil").addEventListener("input", function () { $("bgVeilOut").textContent = this.value; updateBgPrev(); });
     $("services").value = (data.services || []).join("\n"); $("video").value = data.video || "";
     $("pdfName").value = (data.brochure && data.brochure.name) || "";
     drawExtras(); drawColors();
@@ -605,7 +605,15 @@
   $("hoursList").onclick = function (e) { if (e.target.matches("[data-rm]")) e.target.closest(".row").remove(); };
 
   /* ---------- Photos ---------- */
+  // Live preview: the chosen background with the veil at the slider's strength, updating as you move it
+  function updateBgPrev() {
+    var p = $("bgPrev"); if (!p) return;
+    p.style.backgroundImage = data.background ? "url('" + data.background + "')" : "";
+    p.style.setProperty("--va", ($("bgVeil").value / 100).toFixed(2));
+    p.classList.toggle("nophoto", !data.background);
+  }
   function drawPhotos() {
+    updateBgPrev();
     $("pvPhoto").style.backgroundImage = data.photo ? "url('" + data.photo + "')" : "";
     $("pvCover").style.backgroundImage = data.cover ? "url('" + data.cover + "')" : "";
     $("pvBg").style.backgroundImage = data.background ? "url('" + data.background + "')" : "";

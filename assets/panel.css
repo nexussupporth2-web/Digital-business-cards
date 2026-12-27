@@ -170,3 +170,10 @@ details.sg label { margin-top:8px; }
 .gphotos { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-bottom:8px; }
 .gphotos .gp { display:block; margin:0; }
 .gphotos .gp .th { flex:none; width:100%; height:auto; aspect-ratio:1 / 1; }
+
+/* Background transparency live preview (editor only) */
+.bgPrev { position:relative; height:120px; border-radius:12px; overflow:hidden; margin:10px 0 6px; background:#eef2f6 center/cover no-repeat; display:flex; align-items:center; justify-content:center; }
+.bgPrev::before { content:""; position:absolute; inset:0; background:rgba(0,0,0,var(--va, .25)); }
+.bgPrev span { position:relative; color:#fff; font-size:15px; font-weight:700; text-shadow:0 1px 3px rgba(0,0,0,.6); text-align:center; padding:0 12px; }
+.bgPrev.nophoto span { color:#1d2733; text-shadow:none; }
+.bgPrev.nophoto::before { background:transparent; }

@@ -223,8 +223,9 @@
 
     if (d.background) {
       document.body.classList.add("has-bg");
-      var layer = document.createElement("div"); layer.className = "bglayer";
-      layer.style.backgroundImage = "linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)), url('" + absUrl(d.background) + "')";
+      var va = (d.bgVeil == null ? 25 : +d.bgVeil) / 100;   // veil strength from the owner's slider (default 25%)
+      var layer = document.createElement("div"); layer.className = "bglayer"; layer.style.setProperty("--veil", "0,0,0");
+      layer.style.backgroundImage = "linear-gradient(rgba(var(--veil)," + va + "),rgba(var(--veil)," + va + ")), url('" + absUrl(d.background) + "')";
       document.body.insertBefore(layer, document.body.firstChild);
     }
     if (d.noBoxes) document.body.classList.add("nobox");
@@ -375,7 +376,9 @@
       var cw = 80, ch = Math.max(1, Math.round(80 * img.height / img.width)), c = document.createElement("canvas"), px;
       c.width = cw; c.height = ch;
       try { var x = c.getContext("2d"); x.drawImage(img, 0, 0, cw, ch); px = x.getImageData(0, 0, cw, ch).data; } catch (e) { return; }
+      var va = (d.bgVeil == null ? 25 : +d.bgVeil) / 100, totals = [];
       function check() {
+        totals = [];
         var vw = innerWidth, vh = innerHeight, s = Math.max(vw / img.width, vh / img.height);
         var ox = (vw - img.width * s) / 2, oy = (vh - img.height * s) / 2, k = cw / img.width;
         parts.forEach(function (el) {
@@ -387,8 +390,13 @@
             var ix = Math.min(cw - 1, Math.max(0, Math.floor((vx - ox) / s * k))), iy = Math.min(ch - 1, Math.max(0, Math.floor((vy - oy) / s * k)));
             var p = (iy * cw + ix) * 4; sum += lumOf(px[p], px[p + 1], px[p + 2]); n++;
           }
-          setL(el, sum / n * 0.75 > 0.5);   // 0.75 = the soft dark layer over the photo
+          var avg = sum / n * (1 - va);   // brightness under the black veil; the veil itself is black here
+          setL(el, avg > 0.5); totals.push(avg);
         });
+        if (totals.length) {   // dark text on a light photo gets a white veil, light text a black one
+          var mean = totals.reduce(function (a, b) { return a + b; }, 0) / totals.length, lay = document.querySelector(".bglayer");
+          if (lay) lay.style.setProperty("--veil", mean > 0.5 ? "255,255,255" : "0,0,0");
+        }
       }
       var busy = false;
       function soon() { if (busy) return; busy = true; requestAnimationFrame(function () { busy = false; check(); }); }

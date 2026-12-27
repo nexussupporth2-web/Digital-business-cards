@@ -392,17 +392,25 @@
     function hide() { pop.classList.add("hidden"); cur = null; }
     pop.addEventListener("mousedown", function (e) { e.preventDefault(); });   // keeps the selection
     pop.addEventListener("touchstart", function (e) { e.preventDefault(); }, { passive: false });
-    pop.addEventListener("click", function (e) {
-      var b = e.target.closest("[data-tag]"); if (!b || !cur) return;
-      var el = cur, t = b.dataset.tag, s = el.selectionStart, en = el.selectionEnd; if (s === en) return;
-      var v = el.value, open = "[" + t + "]", close = "[/" + t + "]";
+    // The phone clears the selection when the button is touched, so the last real selection is remembered and used.
+    var saved = null, appliedAt = 0;
+    function apply(t) {
+      var g = saved; saved = null; appliedAt = Date.now(); if (!g || !document.body.contains(g.el)) return hide();
+      var el = g.el, s = g.s, en = g.e, v = el.value, open = "[" + t + "]", close = "[/" + t + "]";
       el.value = v.slice(0, s) + open + v.slice(s, en) + close + v.slice(en);
       el.setSelectionRange(s, en + open.length + close.length);
       el.dispatchEvent(new Event("input", { bubbles: true })); el.focus(); hide();
+    }
+    pop.addEventListener("pointerdown", function (e) {
+      var b = e.target.closest("[data-tag]"); if (!b) return;
+      e.preventDefault(); apply(b.dataset.tag);
     });
     document.addEventListener("selectionchange", function () {
       var el = document.activeElement;
-      if (!el || !el.matches || !el.matches("textarea[data-fmt], input[data-fmt]") || el.selectionStart === el.selectionEnd) { if (cur && document.activeElement !== cur) hide(); if (!el || el.selectionStart === el.selectionEnd) hide(); return; }
+      if (!el || !el.matches || !el.matches("textarea[data-fmt], input[data-fmt]")) return;
+      if (el.selectionStart === el.selectionEnd) return;   // a tap on the button collapses the selection; keep the popup
+      if (Date.now() - appliedAt < 600) return;             // the selection set by the button itself
+      saved = { el: el, s: el.selectionStart, e: el.selectionEnd };
       show(el);
     });
     document.addEventListener("focusout", function (e) { if (!pop.contains(e.relatedTarget)) setTimeout(function () { if (document.activeElement !== cur) hide(); }, 200); });

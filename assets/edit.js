@@ -394,7 +394,9 @@
     // The phone clears the selection when the button is touched, so the last real selection is remembered and used.
     var saved = null, appliedAt = 0;
     function apply(t) {
-      var g = saved; saved = null; appliedAt = Date.now(); if (!g || !document.body.contains(g.el)) return hide();
+      var cur0 = document.activeElement, g = saved;
+      if (cur0 && cur0.matches && cur0.matches("textarea[data-fmt], input[data-fmt]") && cur0.selectionStart !== cur0.selectionEnd) g = { el: cur0, s: cur0.selectionStart, e: cur0.selectionEnd };
+      saved = null; appliedAt = Date.now(); if (!g || !document.body.contains(g.el)) return hide();
       var el = g.el, s = g.s, en = g.e, v = el.value, open = "[" + t + "]", close = "[/" + t + "]";
       el.value = v.slice(0, s) + open + v.slice(s, en) + close + v.slice(en);
       el.setSelectionRange(s, en + open.length + close.length);
@@ -407,10 +409,9 @@
     document.addEventListener("selectionchange", function () {
       var el = document.activeElement;
       if (!el || !el.matches || !el.matches("textarea[data-fmt], input[data-fmt]")) return;
-      if (el.selectionStart === el.selectionEnd) return;   // a tap on the button collapses the selection; keep the popup
+      if (el.selectionStart !== el.selectionEnd) saved = { el: el, s: el.selectionStart, e: el.selectionEnd };   // remembered while the handles are dragged
       if (Date.now() - appliedAt < 600) return;             // the selection set by the button itself
-      saved = { el: el, s: el.selectionStart, e: el.selectionEnd };
-      show(el);
+      show(el);   // the bar stays while this box has the cursor, so a moving selection never hides it
     });
     document.addEventListener("focusout", function (e) { if (!pop.contains(e.relatedTarget)) setTimeout(function () { if (document.activeElement !== cur) hide(); }, 200); });
     addEventListener("scroll", function () { if (cur) show(cur); }, { passive: true });

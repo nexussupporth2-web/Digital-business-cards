@@ -177,3 +177,9 @@ details.sg label { margin-top:8px; }
 .bgPrev span { position:relative; color:#fff; font-size:15px; font-weight:700; text-shadow:0 1px 3px rgba(0,0,0,.6); text-align:center; padding:0 12px; }
 .bgPrev.nophoto span { color:#1d2733; text-shadow:none; }
 .bgPrev.nophoto::before { background:transparent; }
+
+/* Formatting popup (editor) */
+.fmtPop { position:fixed; z-index:9999; display:flex; gap:4px; background:#fff; border:1px solid #cfd6df; border-radius:10px; box-shadow:0 4px 14px rgba(0,0,0,.18); padding:4px; }
+.fmtPop.hidden { display:none; }
+.fmtPop button { width:42px; height:38px; border:0; border-radius:8px; background:#f2f5f8; font-size:16px; color:#1d2733; cursor:pointer; }
+.fmtPop button:active { background:#dfe6ee; }

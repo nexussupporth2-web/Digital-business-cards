@@ -367,13 +367,53 @@
     keepSecs(); delete (data.sepGaps || {})[b.dataset.gapoff]; drawSecs();
   });
 
+
+  /* ---------- Text formatting (B, U, I) and spelling check ----------
+     Selected text in a box marked data-fmt shows B / U / I. The formatting is stored as [b] [u] [i] tags. */
+  function fixSpell() {
+    document.querySelectorAll("textarea, input[type=text], input:not([type])").forEach(function (el) { el.spellcheck = true; });
+  }
+  (function () {
+    var pop = document.createElement("div");
+    pop.id = "fmtPop"; pop.className = "fmtPop hidden";
+    pop.innerHTML = '<button type="button" data-tag="b" aria-label="Bold"><b>B</b></button>' +
+      '<button type="button" data-tag="u" aria-label="Underline"><u>U</u></button>' +
+      '<button type="button" data-tag="i" aria-label="Italic"><i>I</i></button>';
+    document.body.appendChild(pop);
+    var cur = null;
+    function show(el) {
+      var r = el.getBoundingClientRect();
+      pop.style.top = Math.max(8, r.top - 50) + "px";
+      pop.style.left = Math.max(8, Math.min(innerWidth - 150, r.left + r.width / 2 - 70)) + "px";
+      pop.classList.remove("hidden"); cur = el;
+    }
+    function hide() { pop.classList.add("hidden"); cur = null; }
+    pop.addEventListener("mousedown", function (e) { e.preventDefault(); });   // keeps the selection
+    pop.addEventListener("touchstart", function (e) { e.preventDefault(); }, { passive: false });
+    pop.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-tag]"); if (!b || !cur) return;
+      var el = cur, t = b.dataset.tag, s = el.selectionStart, en = el.selectionEnd; if (s === en) return;
+      var v = el.value, open = "[" + t + "]", close = "[/" + t + "]";
+      el.value = v.slice(0, s) + open + v.slice(s, en) + close + v.slice(en);
+      el.setSelectionRange(s, en + open.length + close.length);
+      el.dispatchEvent(new Event("input", { bubbles: true })); el.focus(); hide();
+    });
+    document.addEventListener("selectionchange", function () {
+      var el = document.activeElement;
+      if (!el || !el.matches || !el.matches("textarea[data-fmt], input[data-fmt]") || el.selectionStart === el.selectionEnd) { if (cur && document.activeElement !== cur) hide(); if (!el || el.selectionStart === el.selectionEnd) hide(); return; }
+      show(el);
+    });
+    document.addEventListener("focusout", function (e) { if (!pop.contains(e.relatedTarget)) setTimeout(function () { if (document.activeElement !== cur) hide(); }, 200); });
+    addEventListener("scroll", function () { if (cur) show(cur); }, { passive: true });
+  })();
+  fixSpell();
   function drawExtras() {
     if (!window.PREMIUM || !PREMIUM.normalize) return;
     var pos = PREMIUM.ordered(data).map(function (s) { return s[0]; });
     var byPos = function (p) { return function (a, b) { return pos.indexOf(p + a.id) - pos.indexOf(p + b.id); }; };
     $("noteBoxes").innerHTML = data.notesList.slice().sort(byPos("n_")).map(function (n) {
       return '<div class="xsec" data-id="' + n.id + '">' + headHtml("n_" + n.id) +
-        '<textarea maxlength="2000" placeholder="Write anything you want to show on your card">' + esc(n.text || "") + "</textarea></div>";
+        '<textarea maxlength="2000" data-fmt spellcheck="true" placeholder="Write anything you want to show on your card">' + esc(n.text || "") + "</textarea></div>";
     }).join("");
     var T0 = data.titles || {};
     var gl = data.galleries.map(function (g, gi) {
@@ -385,13 +425,13 @@
         '<div class="gphotos">' + g.photos.map(function (p, i) {
           return '<div class="gp" data-i="' + i + '"><div class="th" style="background-image:url(\'' + esc(p.url) + '\')"><button type="button" data-rmph aria-label="Remove photo">×</button></div></div>';
         }).join("") + '</div><button class="btn small" type="button" data-addph' + (g.photos.length >= 30 ? ' disabled' : "") + '>+ Add photos</button>' +
-        '<label>Description for this title and its pictures (optional)</label><textarea class="gdesc" maxlength="300" placeholder="One description for the title and all its pictures">' + esc(g.desc || "") + '</textarea></div>';
+        '<label>Description for this title and its pictures (optional)</label><textarea class="gdesc" data-fmt spellcheck="true" maxlength="300" placeholder="One description for the title and all its pictures">' + esc(g.desc || "") + '</textarea></div>';
     }).join("");
     $("galBoxes").innerHTML = '<div class="ggroup"><div class="xhead">' +
       '<button class="btn small mv" type="button" data-bmv="-1" data-k="galleries" aria-label="Move up">▲</button>' +
       '<button class="btn small mv" type="button" data-bmv="1" data-k="galleries" aria-label="Move down">▼</button>' +
       '<input maxlength="40" data-title="galleries" placeholder="Gallery" value="' + esc(T0.galleries || "") + '" aria-label="Gallery heading"></div>' + gl + '</div>';
-    $("addNote").classList.toggle("hidden", data.notesList.length >= 20);
+    $("addNote").classList.toggle("hidden", data.notesList.length >= 20); fixSpell();
     $("addGal").classList.toggle("hidden", data.galleries.length >= 20);
     drawSecs();
   }

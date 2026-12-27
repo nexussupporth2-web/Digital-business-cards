@@ -23,6 +23,7 @@
   };
   function icon(name) { return '<svg viewBox="0 0 24 24">' + (ICONS[name] || ICONS.web) + "</svg>"; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fmt(s) { return esc(s).replace(/\[b\]([\s\S]*?)\[\/b\]/g, "<b>$1</b>").replace(/\[u\]([\s\S]*?)\[\/u\]/g, "<u>$1</u>").replace(/\[i\]([\s\S]*?)\[\/i\]/g, "<i>$1</i>"); }
   function digits(s) { return String(s || "").replace(/[^\d]/g, ""); }
   function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.add("hidden"); }, 1800); }
 
@@ -194,7 +195,7 @@
     s.className = "block";
     if (sx[3] === "notes") {
       if (!it.text) return null;
-      s.innerHTML = "<h2></h2><p></p>"; s.querySelector("p").textContent = it.text;
+      s.innerHTML = "<h2></h2><p></p>"; s.querySelector("p").innerHTML = fmt(it.text);
       return s;
     }
     if (sx[3] !== "group") return null;
@@ -207,7 +208,7 @@
         return "<figure><img loading=\"lazy\" alt=\"\" src=\"" + esc(absUrl(p.url)) + "\"></figure>";
       });
       var half = one.slice(); while (half.length < 4) half = half.concat(one);   // long enough to loop smoothly
-      return '<div class="gsub"><h3>' + esc(TT["g_" + g.id] || "Gallery") + '</h3><div class="gstrip"><div class="gtrack" style="animation-duration:' + (half.length * 4) + 's">' + half.join("") + half.join("") + "</div></div>" + (g.desc ? "<p>" + esc(g.desc) + "</p>" : "") + "</div>";
+      return '<div class="gsub"><h3>' + esc(TT["g_" + g.id] || "Gallery") + '</h3><div class="gstrip"><div class="gtrack" style="animation-duration:' + (half.length * 4) + 's">' + half.join("") + half.join("") + "</div></div>" + (g.desc ? "<p>" + fmt(g.desc) + "</p>" : "") + "</div>";
     }).join("");
     return s;
   }
@@ -252,9 +253,9 @@
       return '<a href="' + esc(a[0]) + '"' + ext + ">" + icon(a[1]) + "<span>" + a[2] + (a[3] ? '<small class="val">' + esc(a[3]) + "</small>" : "") + "</span></a>";
     }).join("");
 
-    if (d.about) { $("about").textContent = d.about; $("aboutBlock").classList.remove("hidden"); }
+    if (d.about) { $("about").innerHTML = fmt(d.about); $("aboutBlock").classList.remove("hidden"); }
     renderExtras(d);
-    if (d.address) { $("address").textContent = d.address; $("addressBlock").classList.remove("hidden"); }
+    if (d.address) { $("address").innerHTML = fmt(d.address); $("addressBlock").classList.remove("hidden"); }
 
     if (d.hours && d.hours.length) {
       $("hours").innerHTML = d.hours.map(function (h) { return "<li><span>" + esc(h.day) + "</span><span>" + esc(h.time) + "</span></li>"; }).join("");

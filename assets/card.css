@@ -68,7 +68,7 @@ body[data-theme="retail"] .actions a svg { color: var(--accent-text); }
 
 /* Blocks */
 .block { margin: 14px 20px 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-.block h2 { font-family: var(--font-heading); font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: 8px; }
+.block h2 { font-family: var(--font-heading); font-size: 22.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: 8px; }
 .block p { white-space: pre-line; }
 .hours li { display: flex; justify-content: space-between; list-style: none; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .hours li:last-child { border-bottom: 0; }
@@ -268,7 +268,7 @@ body.has-bg { background-image: none !important; }
 /* "No boxes" – text straight on the background, colour picked by itself */
 body.nobox .block, body.nobox .actions a, body.nobox .cta-row a.alt { background: transparent !important; border-color: transparent !important; box-shadow: none !important; backdrop-filter: none !important; }
 body.nobox .block { text-align: center; font-weight: 600; }
-body.nobox .block h2 { font-weight: 800; font-size: 17px; color: var(--text); }
+body.nobox .block h2 { font-weight: 800; font-size: 25.5px; color: var(--text); }
 body.nobox .hours li { justify-content: center; gap: 14px; }
 body.nobox .links a { background: transparent; justify-content: center; }
 body.nobox .links a::after { display: none; }

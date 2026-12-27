@@ -289,6 +289,8 @@ function cleanData(d) {
 const vEsc = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
 function fold(line) { const out = []; let i = 0; while (i < line.length) { const n = i ? 74 : 75; out.push((i ? " " : "") + line.slice(i, i + n)); i += n; } return out.join("\r\n"); }
 function buildVcard(d, cardUrl, photoB64) {
+  const plain = (s) => String(s || "").replace(/\[\/?[biu]\]/g, "");
+  d = Object.assign({}, d, { name: plain(d.name), title: plain(d.title), company: plain(d.company) });
   const parts = String(d.name || "").trim().split(/\s+/); const last = parts.length > 1 ? parts.pop() : "";
   const L = ["BEGIN:VCARD", "VERSION:3.0", "N:" + vEsc(last) + ";" + vEsc(parts.join(" ")) + ";;;", "FN:" + vEsc(d.name)];
   if (d.company) L.push("ORG:" + vEsc(d.company));

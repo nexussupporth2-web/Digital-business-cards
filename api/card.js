@@ -14,8 +14,9 @@ module.exports = async (req, res) => {
   }
   if (row) { try { await L.db.addView(slug); } catch (e) {} }
   const base = L.baseUrl(req);
-  const title = d.name + (d.company ? " – " + d.company : "");
-  const desc = [d.title, d.company].filter(Boolean).join(" · ") || "Digital visiting card";
+  const plain = (s) => String(s || "").replace(/\[\/?[biu]\]/g, "");
+  const title = plain(d.name) + (d.company ? " – " + plain(d.company) : "");
+  const desc = [plain(d.title), plain(d.company)].filter(Boolean).join(" · ") || "Digital visiting card";
   const img = d.photo ? new URL(d.photo, base + "/").href : "";
   const set = (attr, key, val) => { html = html.replace(new RegExp('(<meta ' + attr + '="' + key + '" content=")[^"]*(")'), "$1" + L.escAttr(val) + "$2"); };
   html = html.replace(/<title>[^<]*<\/title>/, "<title>" + L.escAttr(title) + "</title>");

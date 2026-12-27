@@ -95,9 +95,9 @@
     <input type="range" id="bgVeil" min="0" max="100" step="1" value="25">
     <div class="bgPrev" id="bgPrev" aria-hidden="true"><span>Sample text on the background</span></div>
     </div>
-    <label for="name">Name *</label><input id="name" data-f="name">
-    <label for="title">Designation</label><input id="title" data-f="title" placeholder="e.g. Owner, Advocate, Photographer">
-    <label for="company">Company / Shop name</label><input id="company" data-f="company">
+    <label for="name">Name *</label><input id="name" data-f="name" data-fmt maxlength="80">
+    <label for="title">Designation</label><input id="title" data-f="title" data-fmt maxlength="80" placeholder="e.g. Owner, Advocate, Photographer">
+    <label for="company">Company / Shop name</label><input id="company" data-f="company" data-fmt maxlength="100">
     <label for="about">About</label><textarea id="about" data-f="about" data-fmt spellcheck="true"></textarea>
   </div>
 
@@ -227,7 +227,7 @@
   </div>
 </div>
 
-<p class="ver">Designed by<br><span class="ts" id="tsLink">TECHINGEN SOLUTIONS</span><br>V - 2.0.29</p>
+<p class="ver">Designed by<br><span class="ts" id="tsLink">TECHINGEN SOLUTIONS</span><br>V - 2.0.30</p>
 <div class="save-bar hidden" id="saveBar"><button class="btn primary block" id="saveBtn">Save card</button></div>
 <div class="toast hidden" id="toast"></div>
 <script src="/assets/pwtoggle.js"></script>

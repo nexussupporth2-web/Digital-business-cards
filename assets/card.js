@@ -23,6 +23,7 @@
   };
   function icon(name) { return '<svg viewBox="0 0 24 24">' + (ICONS[name] || ICONS.web) + "</svg>"; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function plainTxt(s) { return String(s || "").replace(/\[\/?[biu]\]/g, ""); }
   function fmt(s) { return esc(s).replace(/\[b\]([\s\S]*?)\[\/b\]/g, "<b>$1</b>").replace(/\[u\]([\s\S]*?)\[\/u\]/g, "<u>$1</u>").replace(/\[i\]([\s\S]*?)\[\/i\]/g, "<i>$1</i>"); }
   function digits(s) { return String(s || "").replace(/[^\d]/g, ""); }
   function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.add("hidden"); }, 1800); }
@@ -214,6 +215,8 @@
   }
 
   function render(d) {
+    var raw = { name: d.name, title: d.title, company: d.company };
+    d = Object.assign({}, d, { name: plainTxt(d.name), title: plainTxt(d.title), company: plainTxt(d.company) });
     if (d.plan === "free") return renderPlain(d);
     document.body.setAttribute("data-theme", d.theme || "p1");
     var tpl = window.PREMIUM ? PREMIUM.find(d.theme || "p1") : ["p1", "", "classic", "grid"];
@@ -234,9 +237,9 @@
     if (heroPic) { $("cover").style.backgroundImage = "url('" + absUrl(heroPic) + "')"; $("cover").classList.add("has-img"); }
     if (d.photo) $("avatar").style.backgroundImage = "url('" + absUrl(d.photo) + "')";
     else $("avatar").textContent = String(d.name || "?").trim().split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join("").toUpperCase();
-    $("name").textContent = d.name || "";
-    $("role").textContent = d.title || "";
-    $("company").textContent = d.company || "";
+    $("name").innerHTML = fmt(raw.name || "");
+    $("role").innerHTML = fmt(raw.title || "");
+    $("company").innerHTML = fmt(raw.company || "");
 
     var acts = [];
     if (d.phone) acts.push(['tel:' + d.phone.replace(/\s/g, ""), "call", "Call", d.phone]);

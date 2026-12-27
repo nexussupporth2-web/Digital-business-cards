@@ -11,10 +11,8 @@ module.exports = async (req, res) => {
     if (!L.validEmail(email)) return L.send(res, 400, { error: "Please enter a valid email id" });
     if (await L.db.cardBy("mobile", mobile)) return L.send(res, 409, { error: "A card already exists with this mobile number. Please log in on Edit my card." });
     if (await L.db.cardBy("email", email)) return L.send(res, 409, { error: "A card already exists with this email id." });
-    let base = L.cleanSlug(name.replace(/\s+/g, "-")).replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 36);
-    if (base.length < 3) base = "card-" + mobile.slice(-4);
-    let slug = base;
-    for (let i = 2; await L.db.card(slug); i++) slug = base + "-" + i;
+    let slug;   // a short number for the card link and QR code (new cards only)
+    do { slug = String(10000 + Math.floor(Math.random() * 90000)); } while (await L.db.card(slug));
     const s = await L.db.settings();
     const pin = L.newPin();
     await L.db.insertCard({ slug, pin, owner_name: name, mobile, email, data: { theme: "p1", design: "d1", name, phone: "+91 " + mobile, whatsapp: "91" + mobile, email },

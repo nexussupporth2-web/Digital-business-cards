@@ -383,7 +383,9 @@
     var cur = null;
     function show(el) {
       var r = el.getBoundingClientRect();
-      pop.style.top = Math.max(8, r.top - 50) + "px";
+      var vh = window.visualViewport ? window.visualViewport.height : innerHeight;   // below the selection, unless the keyboard would hide it
+      var top = r.bottom + 8; if (top + 50 > vh) top = Math.max(8, r.top - 50);
+      pop.style.top = top + "px";
       pop.style.left = Math.max(8, Math.min(innerWidth - 150, r.left + r.width / 2 - 70)) + "px";
       pop.classList.remove("hidden"); cur = el;
     }

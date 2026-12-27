@@ -382,11 +382,10 @@
     document.body.appendChild(pop);
     var cur = null;
     function show(el) {
-      var r = el.getBoundingClientRect();
-      var vh = window.visualViewport ? window.visualViewport.height : innerHeight;   // below the selection, unless the keyboard would hide it
-      var top = r.bottom + 8; if (top + 50 > vh) top = Math.max(8, r.top - 50);
-      pop.style.top = top + "px";
-      pop.style.left = Math.max(8, Math.min(innerWidth - 150, r.left + r.width / 2 - 70)) + "px";
+      // A fixed bar just above the keyboard: the phone's own Cut / Copy menu appears near the selection and hid the old position.
+      var vv = window.visualViewport, h = vv ? vv.height : innerHeight, off = vv ? vv.offsetTop : 0;
+      pop.style.top = Math.max(8, off + h - 62) + "px";
+      pop.style.left = "50%"; pop.style.transform = "translateX(-50%)";
       pop.classList.remove("hidden"); cur = el;
     }
     function hide() { pop.classList.add("hidden"); cur = null; }

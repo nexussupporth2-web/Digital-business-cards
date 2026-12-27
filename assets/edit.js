@@ -399,7 +399,7 @@
       saved = null; appliedAt = Date.now(); if (!g || !document.body.contains(g.el)) return hide();
       var el = g.el, s = g.s, en = g.e, v = el.value, open = "[" + t + "]", close = "[/" + t + "]";
       el.value = v.slice(0, s) + open + v.slice(s, en) + close + v.slice(en);
-      el.setSelectionRange(s, en + open.length + close.length);
+      el.setSelectionRange(en + open.length + close.length, en + open.length + close.length);   // cursor after the marks, so a second tap cannot wrap it again
       el.dispatchEvent(new Event("input", { bubbles: true })); el.focus(); hide();
     }
     pop.addEventListener("pointerdown", function (e) {
@@ -409,8 +409,8 @@
     document.addEventListener("selectionchange", function () {
       var el = document.activeElement;
       if (!el || !el.matches || !el.matches("textarea[data-fmt], input[data-fmt]")) return;
+      if (Date.now() - appliedAt < 600) return;             // ignore the events caused by the button itself
       if (el.selectionStart !== el.selectionEnd) saved = { el: el, s: el.selectionStart, e: el.selectionEnd };   // remembered while the handles are dragged
-      if (Date.now() - appliedAt < 600) return;             // the selection set by the button itself
       show(el);   // the bar stays while this box has the cursor, so a moving selection never hides it
     });
     document.addEventListener("focusout", function (e) { if (!pop.contains(e.relatedTarget)) setTimeout(function () { if (document.activeElement !== cur) hide(); }, 200); });

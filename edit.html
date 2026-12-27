@@ -141,8 +141,8 @@
   <div class="box" data-premium>
     <h2>Extra buttons</h2>
     <label for="booking">Book appointment link</label><input id="booking" placeholder="Calendly, Google booking or WhatsApp link">
-    <label for="bookingLabel">Booking button text</label><input id="bookingLabel" placeholder="Book an appointment">
-    <label for="ctaText">Custom button text</label><input id="ctaText" placeholder="e.g. Get a quote, Order now">
+    <label for="bookingLabel">Booking button text</label><input id="bookingLabel" data-fmt placeholder="Book an appointment">
+    <label for="ctaText">Custom button text</label><input id="ctaText" data-fmt placeholder="e.g. Get a quote, Order now">
     <label for="ctaUrl">Custom button link</label><input id="ctaUrl" placeholder="www.example.com/quote">
     <label class="switch" style="margin-top:14px"><input type="checkbox" id="sms">Show SMS button</label>
   </div>
@@ -158,7 +158,7 @@
   <!-- PREMIUM: SERVICES -->
   <div class="box" data-premium>
     <h2>Services</h2>
-    <textarea id="services" placeholder="One service per line, e.g.&#10;Bridal wear&#10;Custom tailoring"></textarea>
+    <textarea id="services" data-fmt placeholder="One service per line, e.g.&#10;Bridal wear&#10;Custom tailoring"></textarea>
     <p class="hint">Up to 20. Shown as small tags.</p>
   </div>
 
@@ -198,7 +198,7 @@
     <input type="file" accept="application/pdf" id="fPdf" class="hidden">
     <div class="row"><button class="btn small" data-pick="fPdf" style="flex:0 0 auto">Choose PDF</button>
       <button class="btn small danger" id="pdfRemove" style="flex:0 0 auto">Remove</button></div>
-    <label for="pdfName">Button text</label><input id="pdfName" placeholder="Download brochure (PDF)">
+    <label for="pdfName">Button text</label><input id="pdfName" data-fmt placeholder="Download brochure (PDF)">
     <p class="hint">Max 1.5 MB.</p>
   </div>
 
@@ -227,7 +227,7 @@
   </div>
 </div>
 
-<p class="ver">Designed by<br><span class="ts" id="tsLink">TECHINGEN SOLUTIONS</span><br>V - 2.0.30</p>
+<p class="ver">Designed by<br><span class="ts" id="tsLink">TECHINGEN SOLUTIONS</span><br>V - 2.0.31</p>
 <div class="save-bar hidden" id="saveBar"><button class="btn primary block" id="saveBtn">Save card</button></div>
 <div class="toast hidden" id="toast"></div>
 <script src="/assets/pwtoggle.js"></script>

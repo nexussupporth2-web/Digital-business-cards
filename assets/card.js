@@ -146,10 +146,10 @@
   function show(id) { $(id).classList.remove("hidden"); }
   function renderExtras(d) {
     var cta = [];
-    if (d.booking) cta.push('<a class="main" href="' + esc(d.booking) + '" target="_blank" rel="noopener">' + icon("calendar") + esc(d.bookingLabel || "Book an appointment") + "</a>");
-    if (d.cta && d.cta.text && d.cta.url) cta.push('<a class="' + (cta.length ? "alt" : "main") + '" href="' + esc(d.cta.url) + '" target="_blank" rel="noopener">' + esc(d.cta.text) + icon("arrow") + "</a>");
+    if (d.booking) cta.push('<a class="main" href="' + esc(d.booking) + '" target="_blank" rel="noopener">' + icon("calendar") + fmt(d.bookingLabel || "Book an appointment") + "</a>");
+    if (d.cta && d.cta.text && d.cta.url) cta.push('<a class="' + (cta.length ? "alt" : "main") + '" href="' + esc(d.cta.url) + '" target="_blank" rel="noopener">' + fmt(d.cta.text) + icon("arrow") + "</a>");
     if (cta.length) { $("ctaRow").innerHTML = cta.join(""); show("ctaRow"); }
-    if (d.services && d.services.length) { $("services").innerHTML = d.services.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join(""); show("servicesBlock"); }
+    if (d.services && d.services.length) { $("services").innerHTML = d.services.map(function (x) { return "<span>" + fmt(x) + "</span>"; }).join(""); show("servicesBlock"); }
     var yt = /(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/.exec(d.video || "");
     if (yt) { $("video").innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + yt[1] + '" title="Video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'; show("videoBlock"); }
     if (d.showcase && d.showcase.length) {
@@ -166,7 +166,7 @@
       $("certs").innerHTML = d.certificates.map(function (c) { return "<li>" + icon("award") + "<div>" + esc(c.title) + (c.by ? "<small>" + esc(c.by) + "</small>" : "") + "</div></li>"; }).join("");
       show("certBlock");
     }
-    if (d.brochure && d.brochure.url) { $("brochure").href = absUrl(d.brochure.url); $("brochure").innerHTML = icon("file") + "<span>" + esc(d.brochure.name || "Download brochure (PDF)") + "</span>"; show("brochureBlock"); }
+    if (d.brochure && d.brochure.url) { $("brochure").href = absUrl(d.brochure.url); $("brochure").innerHTML = icon("file") + "<span>" + fmt(d.brochure.name || "Download brochure (PDF)") + "</span>"; show("brochureBlock"); }
     if (d.enquiry) {
       show("enquiryBlock");
       $("enqForm").onsubmit = function (e) {

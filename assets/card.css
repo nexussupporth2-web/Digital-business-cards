@@ -253,6 +253,8 @@ body.b-pills .actions a svg { width: 54px; height: 54px; padding: 15px; border-r
 .by { text-align: center; font-size: 12px; line-height: 1.6; color: var(--muted, #777); margin: 22px 0 8px; }
 .ts-arrow { display: inline-block; vertical-align: middle; margin-left: 4px; animation: tsNudge 1s ease-in-out infinite; }
 @keyframes tsNudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-6px); } }
+.tsArrowSvg { position: absolute; pointer-events: none; z-index: 9999; overflow: visible; animation: tsBounce 1s ease-in-out infinite; }
+@keyframes tsBounce { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-5px, -5px); } }
 .need-app { display: block; margin-top: 8px; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; line-height: 1.4; color: var(--text, #222); text-decoration: none; }
 .by .ts { font-weight: 700; letter-spacing: .04em; color: #1565c0; text-decoration: underline; }
 

@@ -248,7 +248,7 @@
     $("secList").innerHTML = list.map(function (sx) {
       var row = '<div class="sec" data-k="' + sx[0] + '">' +
         (sx[3] === "divider" ? '<span class="lbl">— Separator —</span>' :
-        '<input maxlength="40" data-title="' + sx[0] + '" placeholder="' + esc(sx[2]) + '" value="' + esc(T[sx[0]] || "") + '" aria-label="Heading for ' + esc(sx[2]) + '">') +
+        '<input maxlength="80" data-fmt data-title="' + sx[0] + '" placeholder="' + esc(sx[2]) + '" value="' + esc(T[sx[0]] || "") + '" aria-label="Heading for ' + esc(sx[2]) + '">') +
         '<span class="dragh" role="button" tabindex="0" aria-label="Press and hold, then drag to move this section" title="Press and hold, then drag">≡</span></div>';
       return row + (sx[3] === "divider" ? "" : sepRow(sx[0]));
     }).join("");
@@ -320,7 +320,7 @@
   function headHtml(key) {
     var T = data.titles || {}, keys = PREMIUM.ordered(data).map(function (s) { return s[0]; }), pos = keys.indexOf(key);
     return '<div class="xhead"><button class="btn small mv" type="button" data-bmv="-1" data-k="' + key + '" aria-label="Move up"' + (pos > 0 ? "" : " disabled") + '>▲</button>' +
-      '<button class="btn small mv" type="button" data-bmv="1" data-k="' + key + '" aria-label="Move down"' + (pos < keys.length - 1 ? "" : " disabled") + '>▼</button><input maxlength="40" data-title="' + key + '" placeholder="' + esc(defName(null, key)) + '" value="' + esc(T[key] || "") + '" aria-label="Heading">' +
+      '<button class="btn small mv" type="button" data-bmv="1" data-k="' + key + '" aria-label="Move down"' + (pos < keys.length - 1 ? "" : " disabled") + '>▼</button><input maxlength="80" data-fmt data-title="' + key + '" placeholder="' + esc(defName(null, key)) + '" value="' + esc(T[key] || "") + '" aria-label="Heading">' +
       '<button class="btn small danger" type="button" data-delx="' + key + '">Delete</button></div>';
   }
   /* ---------- Separators: one design, placed between every section ---------- */
@@ -420,7 +420,7 @@
       return '<div class="xsec" data-id="' + g.id + '"><div class="xhead">' +
         '<button class="btn small mv" type="button" data-gmv="-1" aria-label="Move up"' + (gi ? "" : " disabled") + '>▲</button>' +
         '<button class="btn small mv" type="button" data-gmv="1" aria-label="Move down"' + (gi < data.galleries.length - 1 ? "" : " disabled") + '>▼</button>' +
-        '<input maxlength="40" data-title="g_' + g.id + '" placeholder="Title, e.g. Kids wear" value="' + esc(T0["g_" + g.id] || "") + '" aria-label="Gallery title">' +
+        '<input maxlength="80" data-fmt data-title="g_' + g.id + '" placeholder="Title, e.g. Kids wear" value="' + esc(T0["g_" + g.id] || "") + '" aria-label="Gallery title">' +
         '<button class="btn small danger" type="button" data-delx="g_' + g.id + '">Delete</button></div>' +
         '<div class="gphotos">' + g.photos.map(function (p, i) {
           return '<div class="gp" data-i="' + i + '"><div class="th" style="background-image:url(\'' + esc(p.url) + '\')"><button type="button" data-rmph aria-label="Remove photo">×</button></div></div>';
@@ -430,7 +430,7 @@
     $("galBoxes").innerHTML = '<div class="ggroup"><div class="xhead">' +
       '<button class="btn small mv" type="button" data-bmv="-1" data-k="galleries" aria-label="Move up">▲</button>' +
       '<button class="btn small mv" type="button" data-bmv="1" data-k="galleries" aria-label="Move down">▼</button>' +
-      '<input maxlength="40" data-title="galleries" placeholder="Gallery" value="' + esc(T0.galleries || "") + '" aria-label="Gallery heading"></div>' + gl + '</div>';
+      '<input maxlength="80" data-fmt data-title="galleries" placeholder="Gallery" value="' + esc(T0.galleries || "") + '" aria-label="Gallery heading"></div>' + gl + '</div>';
     $("addNote").classList.toggle("hidden", data.notesList.length >= 20); fixSpell();
     $("addGal").classList.toggle("hidden", data.galleries.length >= 20);
     drawSecs();

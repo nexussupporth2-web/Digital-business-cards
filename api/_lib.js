@@ -269,7 +269,7 @@ function cleanData(d) {
   (Array.isArray(d.order) ? d.order : []).map((k) => { k = map[k] || k; return /^g_/.test(k) ? "galleries" : k; }).forEach((k) => { if (SEC.includes(k) && !o.order.includes(k)) o.order.push(k); });
   const TT = Object.assign({}, d.titles && typeof d.titles === "object" ? d.titles : {});
   Object.keys(map).forEach((k) => { if (TT[k] && !TT[map[k]]) TT[map[k]] = TT[k]; });
-  SEC.forEach((k) => { const v = str(TT[k], 40); if (v) o.titles[k] = v; });
+  SEC.forEach((k) => { const v = str(TT[k], 80); if (v) o.titles[k] = v; });
   const CC = d.colors && typeof d.colors === "object" ? d.colors : {};
   ["name", "heading", "text"].forEach((k) => { if (/^#[0-9a-f]{6}$/i.test(String(CC[k] || ""))) o.colors[k] = String(CC[k]).toLowerCase(); });
   o.links.googleReview = link(d.links && d.links.googleReview);

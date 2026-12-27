@@ -208,7 +208,7 @@
         return "<figure><img loading=\"lazy\" alt=\"\" src=\"" + esc(absUrl(p.url)) + "\"></figure>";
       });
       var half = one.slice(); while (half.length < 4) half = half.concat(one);   // long enough to loop smoothly
-      return '<div class="gsub"><h3>' + esc(TT["g_" + g.id] || "Gallery") + '</h3><div class="gstrip"><div class="gtrack" style="animation-duration:' + (half.length * 4) + 's">' + half.join("") + half.join("") + "</div></div>" + (g.desc ? "<p>" + fmt(g.desc) + "</p>" : "") + "</div>";
+      return '<div class="gsub"><h3>' + fmt(TT["g_" + g.id] || "Gallery") + '</h3><div class="gstrip"><div class="gtrack" style="animation-duration:' + (half.length * 4) + 's">' + half.join("") + half.join("") + "</div></div>" + (g.desc ? "<p>" + fmt(g.desc) + "</p>" : "") + "</div>";
     }).join("");
     return s;
   }
@@ -332,7 +332,7 @@
       PREMIUM.ordered(d).forEach(function (sx) {
         var b = sx[1] ? $(sx[1]) : extraBlock(sx);
         if (!b || b.classList.contains("hidden")) return;   // empty sections are not shown
-        var h = b.querySelector("h2"); if (h) h.textContent = T[sx[0]] || sx[2];
+        var h = b.querySelector("h2"); if (h) h.innerHTML = fmt(T[sx[0]] || sx[2]);
         sp.parentNode.insertBefore(b, sp);
         placed.push({ k: sx[0], el: b });
       });
